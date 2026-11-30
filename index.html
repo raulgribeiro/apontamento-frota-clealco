@@ -1971,11 +1971,6 @@ function openMailto(url){
     } else {
       html += '<div class="stack">' + abertas.map(function(o){ return renderMecOsCard(o, normMat(o.mecanicoMatricula)!==minhaMat); }).join("") + '</div>';
     }
-    if(done.length){
-      html += '<h2 style="margin-top:10px;">Histórico recente</h2>';
-      html += '<div class="stack">' + done.slice(0,4).map(function(o){ return renderMecOsCard(o, normMat(o.mecanicoMatricula)!==minhaMat); }).join("") + '</div>';
-      html += '<button class="btn btn-ghost" data-action="nav-goto" data-route="consulta">Ver todos os serviços →</button>';
-    }
     html += '<div class="mec-home-end"></div>';
     html += '</div>';
     return html;
