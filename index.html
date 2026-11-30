@@ -1039,6 +1039,7 @@ function openMailto(url){
     supUnidade: lsGet("af_supUnidade", ""),
     pendingCount: 0, pendingIds: {}, recvSel: {},
     mecUnidade: lsGet("af_mecUnidade", ""),
+    mecFiltroUni: lsGet("af_mecFiltroUni", null),
     liderTab: "fila",
     osAll: [],
     localOS: [],
@@ -1921,8 +1922,20 @@ function openMailto(url){
     );
   }
 
+  function normMat(v){ return String(v==null?"":v).replace(/\s+/g,"").toLowerCase(); }
+  function mecFiltroAtual(){
+    var f = state.mecFiltroUni;
+    if(f===null || f===undefined) f = state.mecUnidade || "";
+    return f;
+  }
+
   function viewMecHome(){
-    var mine = osList().filter(function(o){ return o.mecanicoMatricula === state.mecMatricula; });
+    var mine = osList().filter(function(o){ return normMat(o.mecanicoMatricula) === normMat(state.mecMatricula); });
+    var minhasIds = {}; mine.forEach(function(o){ minhasIds[o.id] = 1; });
+    var fUni = mecFiltroAtual();
+    var daUnidade = osList().filter(function(o){
+      return !minhasIds[o.id] && (o.status==="aguardando_assinatura" || o.status==="aguardando_aplicacao") && (!fUni || o.unidade===fUni);
+    });
     var pending = mine.filter(function(o){ return o.status !== "concluida"; });
     var done = mine.filter(function(o){ return o.status === "concluida"; });
     var html = '<div class="stack">';
@@ -1945,6 +1958,17 @@ function openMailto(url){
     } else {
       html += '<div class="stack">' + pending.map(renderMecOsCard).join("") + '</div>';
     }
+    html += '<h2 style="margin-top:10px;">Aguardando mecânico · todos</h2>';
+    html += '<p class="muted" style="font-size:13px; font-weight:600; margin-top:-6px;">Peças já separadas pelo líder. Qualquer mecânico pode dar baixa.</p>';
+    html += '<div class="segmented gestor-seg">'+
+      [["", "Todas"]].concat(UNIDADES.map(function(u){ return [u,u]; })).map(function(x){
+        return '<button type="button" data-action="mec-filtro-uni" data-val="'+escapeHtml(x[0])+'" class="'+(fUni===x[0]?"active":"")+'">'+escapeHtml(x[1])+'</button>';
+      }).join("")+'</div>';
+    if(daUnidade.length===0){
+      html += '<div class="empty-state"><div class="icon">✅</div>Nada aguardando'+(fUni?' em '+escapeHtml(fUni):'')+'.</div>';
+    } else {
+      html += '<div class="stack">' + daUnidade.map(function(o){ return renderMecOsCard(o, true); }).join("") + '</div>';
+    }
     if(done.length){
       html += '<h2 style="margin-top:10px;">Histórico recente</h2>';
       html += '<div class="stack">' + done.slice(0,4).map(renderMecOsCard).join("") + '</div>';
@@ -1954,7 +1978,7 @@ function openMailto(url){
     return html;
   }
 
-  function renderMecOsCard(o){
+  function renderMecOsCard(o, shared){
     var actionLabel = null, action = null;
     if(o.status==="pecas_pendentes"){ actionLabel = "Aguardando o líder separar as peças"; }
     if(o.status==="aguardando_assinatura"){ actionLabel = "Confirmar recebimento de peças →"; action="open-signature"; }
@@ -1966,10 +1990,10 @@ function openMailto(url){
         '<div class="os-code">'+escapeHtml(o.osCode)+'</div></div></div>'+
         '<span class="pill '+(STATUS_PILL_CLASS[o.status]||"pill-gray")+'">'+(STATUS_LABEL[o.status]||o.status)+'</span>'+
       '</div>'+
-      '<div class="os-meta"><span>🕓 '+fmtDate(o.dataServico)+'</span><span>⚙️ '+(o.pecas?o.pecas.length:0)+' peça(s)</span></div>'+
+      '<div class="os-meta"><span>🕓 '+fmtDate(o.dataServico)+'</span><span>⚙️ '+(o.pecas?o.pecas.length:0)+' peça(s)</span>'+(shared?'<span>📍 '+escapeHtml(o.unidade||"")+'</span><span>👤 '+escapeHtml(o.mecanicoNome||"")+'</span>':'')+'</div>'+
       (actionLabel ? '<div style="font-size:13.5px; font-weight:700; color:'+(action?"var(--blue)":"var(--text-muted)")+'; margin-top:2px;">'+actionLabel+'</div>' : '')
     );
-    var trashBtn = '<button type="button" class="os-trash-btn" data-action="delete-os" data-id="'+o.id+'" data-code="'+escapeHtml(o.osCode)+'" title="Excluir OS" aria-label="Excluir OS" style="position:absolute; top:10px; right:10px; width:30px; height:30px; border:none; background:transparent; color:var(--text-muted); font-size:16px; line-height:1; cursor:pointer; border-radius:8px; display:flex; align-items:center; justify-content:center; z-index:2;">\uD83D\uDDD1\uFE0F</button>';
+    var trashBtn = shared ? '' : '<button type="button" class="os-trash-btn" data-action="delete-os" data-id="'+o.id+'" data-code="'+escapeHtml(o.osCode)+'" title="Excluir OS" aria-label="Excluir OS" style="position:absolute; top:10px; right:10px; width:30px; height:30px; border:none; background:transparent; color:var(--text-muted); font-size:16px; line-height:1; cursor:pointer; border-radius:8px; display:flex; align-items:center; justify-content:center; z-index:2;">\uD83D\uDDD1\uFE0F</button>';
     if(action){
       return '<div class="os-card" style="position:relative; padding-right:38px;">'+trashBtn+
         '<button class="os-card-inner" data-action="'+action+'" data-id="'+o.id+'" style="all:unset; cursor:pointer; display:flex; flex-direction:column; gap:8px; width:100%; text-align:left;">'+body+'</button>'+
@@ -2787,6 +2811,7 @@ function openMailto(url){
       state.lcDraft = state.lcDraft || { nome: "", email: "", unidade: "" };
       state.lcDraft.unidade = t.getAttribute("data-val"); render(); return;
     }
+    if(action==="mec-filtro-uni"){ state.mecFiltroUni = t.getAttribute("data-val") || ""; lsSet("af_mecFiltroUni", state.mecFiltroUni); render(); return; }
     if(action==="lider-salvar-cadastro"){ salvarCadastroLider(); return; }
     if(action==="lider-editar-cadastro"){ state.lcDraft = null; state.route = "lider-cadastro"; render(); return; }
     if(action==="sync-now"){
@@ -2979,7 +3004,7 @@ function openMailto(url){
     if(!state.recvOk){ state.error = "Marque \"OK, concordo com os dados acima\" para confirmar."; render(); return; }
     state.busy = true; render();
     var pecasRecv = (os.pecas||[]).map(function(p){ return p.entregue ? Object.assign({}, p, { recebida: recv[p.id] !== false }) : p; });
-    updateOs(os.id, { pecas: pecasRecv, recebimentoConfirmado: true, assinaturaEm: new Date().toISOString(), status: "aguardando_aplicacao" })
+    updateOs(os.id, { pecas: pecasRecv, recebimentoConfirmado: true, confirmadoPorNome: state.mecNome||"", confirmadoPorMatricula: state.mecMatricula||"", assinaturaEm: new Date().toISOString(), status: "aguardando_aplicacao" })
       .then(function(){ state.busy = false; state.recvOk = false; state.route = "mec-home"; state.currentOsId = null; render(); })
       .catch(function(){ state.busy = false; state.error = "Não foi possível salvar a confirmação agora."; render(); });
   }
@@ -2992,7 +3017,7 @@ function openMailto(url){
     checks.forEach(function(c){ selected[c.getAttribute("data-apply-id")] = c.checked; });
     var updated = (os.pecas||[]).map(function(p){ return (p.entregue && p.recebida!==false) ? Object.assign({}, p, { aplicada: !!selected[p.id] }) : p; });
     state.busy = true; render();
-    updateOs(os.id, { pecas: updated, status: "concluida", concluidaEm: new Date().toISOString() })
+    updateOs(os.id, { pecas: updated, status: "concluida", concluidaEm: new Date().toISOString(), aplicadoPorNome: state.mecNome||"", aplicadoPorMatricula: state.mecMatricula||"" })
       .then(function(){ state.busy = false; state.route = "mec-home"; state.currentOsId = null; render(); })
       .catch(function(){ state.busy = false; state.error = "Não foi possível concluir a OS agora."; render(); });
   }
