@@ -410,6 +410,14 @@
     box-shadow:0 3px 8px rgba(0,0,0,.3) !important;
   }
   @media (min-width:860px){ .btn-primary.btn-block[data-action="new-apontamento"]{ bottom:28px; right:28px; } }
+  /* card OS: status embaixo do título, sem sobrepor; espaço p/ o botão flutuante */
+  .os-card .os-top{ flex-direction:column; align-items:flex-start; gap:10px; }
+  .os-card .os-top .os-id{ width:100%; }
+  .os-card .os-top .os-id > div:last-child{ min-width:0; flex:1; }
+  .os-card .os-frota{ word-break:break-word; }
+  .os-card .os-code{ word-break:break-all; }
+  .os-card .os-top .pill{ white-space:nowrap; align-self:flex-start; }
+  .mec-home-end{ height:110px; }
   /* inputs */
   input[type="text"], input[type="number"], input[type="date"], select, textarea{
     background:var(--bg); border:1px solid var(--border-strong); border-radius:8px; font-weight:400; padding:13px 14px;
@@ -1968,6 +1976,7 @@ function openMailto(url){
       html += '<div class="stack">' + done.slice(0,4).map(function(o){ return renderMecOsCard(o, normMat(o.mecanicoMatricula)!==minhaMat); }).join("") + '</div>';
       html += '<button class="btn btn-ghost" data-action="nav-goto" data-route="consulta">Ver todos os serviços →</button>';
     }
+    html += '<div class="mec-home-end"></div>';
     html += '</div>';
     return html;
   }
