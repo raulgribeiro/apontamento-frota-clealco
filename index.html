@@ -347,6 +347,8 @@
   .kpi{ background:var(--surface); border:2px solid var(--border); border-radius:15px; padding:12px 10px; text-align:center; }
   .kpi-num{ font-family:var(--font-display); font-weight:700; font-size:23px; }
   .kpi-label{ font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.05em; margin-top:1px; font-weight:700; }
+  button.kpi-btn{ font:inherit; color:inherit; cursor:pointer; width:100%; -webkit-tap-highlight-color:transparent; }
+  button.kpi-btn:active{ transform:scale(.97); }
   .kpi.green .kpi-num{ color:var(--green); }
   .kpi.blue .kpi-num{ color:var(--blue); }
   .kpi.yellow .kpi-num{ color:#8A6800; }
@@ -1959,12 +1961,12 @@ function openMailto(url){
       }).join("")+'</div>';
 
     html += '<div class="kpi-row">'+
-      '<div class="kpi yellow"><div class="kpi-num">'+abertas.length+'</div><div class="kpi-label">Em aberto</div></div>'+
-      '<div class="kpi green"><div class="kpi-num">'+done.length+'</div><div class="kpi-label">Concluídas</div></div>'+
-      '<div class="kpi blue"><div class="kpi-num">'+lista.length+'</div><div class="kpi-label">Total</div></div>'+
+      '<button type="button" class="kpi yellow kpi-btn" data-action="mec-kpi" data-val="abertas"><div class="kpi-num">'+abertas.length+'</div><div class="kpi-label">Em aberto</div></button>'+
+      '<button type="button" class="kpi green kpi-btn" data-action="mec-kpi" data-val="concluida"><div class="kpi-num">'+done.length+'</div><div class="kpi-label">Concluídas</div></button>'+
+      '<button type="button" class="kpi blue kpi-btn" data-action="mec-kpi" data-val="todos"><div class="kpi-num">'+lista.length+'</div><div class="kpi-label">Total</div></button>'+
     '</div>';
 
-    html += '<h2 style="margin-top:6px;">OS em aberto'+(fUni?' · '+escapeHtml(fUni):' · todas as unidades')+'</h2>';
+    html += '<h2 id="mec-abertas" style="margin-top:6px; scroll-margin-top:12px;">OS em aberto'+(fUni?' · '+escapeHtml(fUni):' · todas as unidades')+'</h2>';
     html += '<p class="muted" style="font-size:13px; font-weight:600; margin-top:-6px;">Qualquer mecânico pode confirmar o recebimento e dar baixa nas peças.</p>';
     if(abertas.length===0){
       html += '<div class="empty-state"><div class="icon">✅</div>Nenhuma OS em aberto'+(fUni?' em '+escapeHtml(fUni):'')+'.</div>';
@@ -2337,9 +2339,9 @@ function openMailto(url){
       html += '<p class="muted" style="font-weight:700; font-size:13px;">'+(state.verTodas ? 'Mostrando todas as unidades' : 'Mostrando só a unidade '+escapeHtml(cad.unidade))+' · '+all.length+' OS</p>';
     }
     html += '<div class="kpi-row">'+
-      '<div class="kpi yellow"><div class="kpi-num">'+fila.length+'</div><div class="kpi-label">A separar</div></div>'+
-      '<div class="kpi blue"><div class="kpi-num">'+emAndamento.length+'</div><div class="kpi-label">Em andamento</div></div>'+
-      '<div class="kpi green"><div class="kpi-num">'+historico.length+'</div><div class="kpi-label">Concluídas</div></div>'+
+      '<button type="button" class="kpi yellow kpi-btn" data-action="lider-tab" data-tab="fila"><div class="kpi-num">'+fila.length+'</div><div class="kpi-label">A separar</div></button>'+
+      '<button type="button" class="kpi blue kpi-btn" data-action="lider-tab" data-tab="fila"><div class="kpi-num">'+emAndamento.length+'</div><div class="kpi-label">Em andamento</div></button>'+
+      '<button type="button" class="kpi green kpi-btn" data-action="lider-tab" data-tab="historico"><div class="kpi-num">'+historico.length+'</div><div class="kpi-label">Concluídas</div></button>'+
     '</div>';
     html += '<div class="tabs">'+
       '<button class="tab-btn '+(state.liderTab==="fila"?"active":"")+'" data-action="lider-tab" data-tab="fila">Fila &amp; andamento</button>'+
@@ -2801,6 +2803,12 @@ function openMailto(url){
     }
     if(action==="switch-role"){ state.role = null; state.route = "gate"; lsSet("af_role", null); render(); return; }
     if(action==="cycle-theme"){ cycleTheme(); return; }
+    if(action==="mec-kpi"){
+      var kv = t.getAttribute("data-val");
+      if(kv==="abertas"){ var h = document.getElementById("mec-abertas"); if(h) h.scrollIntoView({behavior:"smooth", block:"start"}); return; }
+      state.consultaFilters = { q:"", tipo:"todos", status: kv==="concluida" ? "concluida" : "todos" };
+      state.route = "consulta"; state.currentOsId = null; render(); window.scrollTo(0,0); return;
+    }
     if(action==="nav-goto"){ state.route = t.getAttribute("data-route"); state.currentOsId=null; render(); return; }
     if(action==="go-mec-home"){ state.route="mec-home"; state.currentOsId=null; render(); return; }
     if(action==="go-lider-home"){ state.route="lider-home"; state.currentOsId=null; render(); return; }
