@@ -583,6 +583,10 @@
   .ind-chips{ display:flex; flex-wrap:wrap; gap:6px; }
   .ind-draft{ border:2px solid var(--md-amber); }
   @media (min-width:900px){ .ind-num{ font-size:44px; } }
+
+  .ok-card.ok-on{ border:2px solid var(--md-amber); background:#FFF8E8; }
+  .ok-row{ border-bottom:0 !important; align-items:flex-start; }
+  .ok-row input{ width:26px; height:26px; accent-color:var(--md-amber); flex:none; }
 </style>
 
 </head>
@@ -777,7 +781,7 @@ var POWER_AUTOMATE_URL = "https://default1bb4b50656164cf6aa3cea87163f01.69.envir
 
   var STATUS_LABEL = {
     pecas_pendentes: "Aguardando separação",
-    aguardando_assinatura: "Aguardando assinatura",
+    aguardando_assinatura: "Aguardando confirmação",
     aguardando_aplicacao: "Aguardando aplicação",
     concluida: "Concluída"
   };
@@ -1047,7 +1051,7 @@ function openMailto(url){
     wizard: null,
     sigDrawing: false,
     sigStrokes: [],
-    sigHasStroke: false,
+    sigHasStroke: false, recvOk: false,
     prog: [], progErr: null, progDraft: null, progBusy: false,
     indSel: "auto", indUni: ""
   };
@@ -1530,7 +1534,7 @@ function openMailto(url){
       .map(function(o){ return { o:o, d:diasEntre(o.createdAt, agora)||0 }; })
       .sort(function(a,b){ return b.d-a.d; });
     var velhas = abertas.filter(function(x){ return x.d>7; }).length;
-    var etapa = { pecas_pendentes:"aguardando peça (líder)", aguardando_assinatura:"aguardando assinatura", aguardando_aplicacao:"aguardando aplicação (mecânico)" };
+    var etapa = { pecas_pendentes:"aguardando peça (líder)", aguardando_assinatura:"aguardando confirmação do mecânico", aguardando_aplicacao:"aguardando aplicação (mecânico)" };
     html += '<div class="ind-dois">'+
       '<div class="card"><div class="ind-num">'+abertas.length+'</div><div class="muted" style="font-size:12px;">OS abertas agora</div></div>'+
       '<div class="card"><div class="ind-num" style="color:#8A4B00;">'+velhas+'</div><div class="muted" style="font-size:12px;">abertas há mais de 7 dias</div></div>'+
@@ -1902,7 +1906,7 @@ function openMailto(url){
         '<div class="role-choice">'+
           '<button class="role-card" data-action="pick-role" data-role="mecanico">'+
             '<div class="role-icon green">🛠️</div>'+
-            '<div><h3>Sou Mecânico</h3><p class="muted" style="margin-top:3px; font-size:13.5px; font-weight:600;">Checklist, peças e assinatura de recebimento</p></div>'+
+            '<div><h3>Sou Mecânico</h3><p class="muted" style="margin-top:3px; font-size:13.5px; font-weight:600;">Checklist, peças e confirmação de recebimento</p></div>'+
           '</button>'+
           '<button class="role-card" data-action="pick-role" data-role="lider">'+
             '<div class="role-icon blue">📋</div>'+
@@ -1953,7 +1957,7 @@ function openMailto(url){
   function renderMecOsCard(o){
     var actionLabel = null, action = null;
     if(o.status==="pecas_pendentes"){ actionLabel = "Aguardando o líder separar as peças"; }
-    if(o.status==="aguardando_assinatura"){ actionLabel = "Assinar recebimento de peças →"; action="open-signature"; }
+    if(o.status==="aguardando_assinatura"){ actionLabel = "Confirmar recebimento de peças →"; action="open-signature"; }
     if(o.status==="aguardando_aplicacao"){ actionLabel = "Marcar peças aplicadas →"; action="open-apply"; }
     var tmpl = CHECKLIST_TEMPLATES[o.frotaTipo] || {label:o.frotaTipo};
     var body = (
@@ -2247,11 +2251,12 @@ function openMailto(url){
             );
           }).join("")+'</div>'+
         '</div>'+
-        '<div class="card stack">'+
-          '<h3>Assinatura do mecânico</h3>'+
-          '<p class="muted" style="font-size:13px; font-weight:600;">Assine abaixo confirmando que recebeu as peças marcadas acima.</p>'+
-          '<canvas class="sig-pad" id="sig-canvas"></canvas>'+
-          '<button type="button" class="btn btn-secondary btn-sm" data-action="sig-clear" style="align-self:flex-start;">Limpar assinatura</button>'+
+        '<div class="card stack ok-card'+(state.recvOk?' ok-on':'')+'">'+
+          '<h3>Confirmação do mecânico</h3>'+
+          '<label class="checkbox-row ok-row">'+
+            '<input type="checkbox" id="recv-ok" '+(state.recvOk?"checked":"")+'>'+
+            '<span class="checkbox-row-text"><b>OK, concordo com os dados acima.</b><br><span class="muted" style="font-size:13px;">Confirmo que recebi as peças marcadas.</span></span>'+
+          '</label>'+
         '</div>'+
       '</div>'
     );
@@ -2435,6 +2440,9 @@ function openMailto(url){
         html += '<div style="margin-top:10px;"><p class="field-label">Assinatura de recebimento</p>'+
           '<img src="'+assetUrl(os.assinaturaAssetId)+'" style="max-width:220px; background:#fff; border-radius:10px; border:2px solid var(--border);" alt="Assinatura"></div>';
       }
+      else if(os.recebimentoConfirmado){
+        html += '<p class="muted" style="font-size:12.5px; margin-top:8px; font-weight:600;">✅ Recebimento confirmado pelo mecânico (OK) em '+fmtDateTime(os.assinaturaEm)+'</p>';
+      }
     }
     html += '</div></div>';
     return html;
@@ -2531,6 +2539,9 @@ function openMailto(url){
         html += '<div style="margin-top:10px;"><p class="field-label">Assinatura de recebimento</p>'+
           '<img src="'+assetUrl(os.assinaturaAssetId)+'" style="max-width:220px; background:#fff; border-radius:10px; border:2px solid var(--border);" alt="Assinatura"></div>';
       }
+      else if(os.recebimentoConfirmado){
+        html += '<p class="muted" style="font-size:12.5px; margin-top:8px; font-weight:600;">✅ Recebimento confirmado pelo mecânico (OK) em '+fmtDateTime(os.assinaturaEm)+'</p>';
+      }
       html += '</div>';
     }
     html += '</div>';
@@ -2614,7 +2625,10 @@ function openMailto(url){
    * Event wiring
    * ------------------------------------------------------------- */
   function afterRender(){
-    if(state.route==="mec-signature"){ initSignaturePad(); }
+    if(state.route==="mec-signature"){
+      var rok = document.getElementById("recv-ok");
+      if(rok){ rok.addEventListener("change", function(){ state.recvOk = rok.checked; var c = rok.closest(".ok-card"); if(c) c.classList.toggle("ok-on", rok.checked); }); }
+    }
     if(state.route==="indicadores"){
       var pf = document.getElementById("prog-file");
       if(pf){ pf.addEventListener("change", function(){ var f = pf.files && pf.files[0]; pf.value = ""; handleProgFile(f); }); }
@@ -2830,7 +2844,7 @@ function openMailto(url){
       render(); return;
     }
 
-    if(action==="open-signature"){ state.currentOsId = t.getAttribute("data-id"); state.route = "mec-signature"; state.recvSel = {}; state.sigStrokes = []; state.sigHasStroke = false; render(); return; }
+    if(action==="open-signature"){ state.currentOsId = t.getAttribute("data-id"); state.route = "mec-signature"; state.recvSel = {}; state.recvOk = false; render(); return; }
     if(action==="open-apply"){ state.currentOsId = t.getAttribute("data-id"); state.route = "mec-apply"; render(); return; }
     if(action==="sig-clear"){ clearSignature(); return; }
     if(action==="sig-confirm"){ confirmSignature(); return; }
@@ -2960,15 +2974,14 @@ function openMailto(url){
     var recv = {};
     app.querySelectorAll("[data-recv-id]").forEach(function(cb){ recv[cb.getAttribute("data-recv-id")] = cb.checked; });
     if(!Object.keys(recv).some(function(k){ return recv[k]; })){ state.error = "Marque ao menos uma peça que você recebeu."; render(); return; }
-    if(!state.sigHasStroke){ state.error = "Assine no campo indicado antes de confirmar."; render(); return; }
+    var okEl = document.getElementById("recv-ok");
+    if(okEl) state.recvOk = okEl.checked;
+    if(!state.recvOk){ state.error = "Marque \"OK, concordo com os dados acima\" para confirmar."; render(); return; }
     state.busy = true; render();
     var pecasRecv = (os.pecas||[]).map(function(p){ return p.entregue ? Object.assign({}, p, { recebida: recv[p.id] !== false }) : p; });
-    blobFromCanvas(sigCanvas).then(function(blob){ return uploadImage(blob); })
-      .then(function(assetId){
-        return updateOs(os.id, { pecas: pecasRecv, assinaturaAssetId: assetId, assinaturaEm: new Date().toISOString(), status: "aguardando_aplicacao" });
-      })
-      .then(function(){ state.busy = false; state.route = "mec-home"; state.currentOsId = null; render(); })
-      .catch(function(){ state.busy = false; state.error = "Não foi possível salvar a assinatura agora."; render(); });
+    updateOs(os.id, { pecas: pecasRecv, recebimentoConfirmado: true, assinaturaEm: new Date().toISOString(), status: "aguardando_aplicacao" })
+      .then(function(){ state.busy = false; state.recvOk = false; state.route = "mec-home"; state.currentOsId = null; render(); })
+      .catch(function(){ state.busy = false; state.error = "Não foi possível salvar a confirmação agora."; render(); });
   }
 
   function confirmApply(){
