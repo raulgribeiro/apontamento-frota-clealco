@@ -1930,14 +1930,13 @@ function openMailto(url){
   }
 
   function viewMecHome(){
-    var mine = osList().filter(function(o){ return normMat(o.mecanicoMatricula) === normMat(state.mecMatricula); });
-    var minhasIds = {}; mine.forEach(function(o){ minhasIds[o.id] = 1; });
     var fUni = mecFiltroAtual();
-    var daUnidade = osList().filter(function(o){
-      return !minhasIds[o.id] && (o.status==="aguardando_assinatura" || o.status==="aguardando_aplicacao") && (!fUni || o.unidade===fUni);
-    });
-    var pending = mine.filter(function(o){ return o.status !== "concluida"; });
-    var done = mine.filter(function(o){ return o.status === "concluida"; });
+    var minhaMat = normMat(state.mecMatricula);
+    var lista = osList().filter(function(o){ return !fUni || o.unidade===fUni; });
+    var abertas = lista.filter(function(o){ return o.status !== "concluida"; });
+    var done = lista.filter(function(o){ return o.status === "concluida"; });
+    var rank = { aguardando_assinatura:0, aguardando_aplicacao:1, pecas_pendentes:2 };
+    abertas.sort(function(x,y){ var rx = rank[x.status]; var ry = rank[y.status]; return (rx==null?9:rx)-(ry==null?9:ry); });
     var html = '<div class="stack">';
     html += '<div class="row-between">'+
       '<div><p class="eyebrow">Bem-vindo</p><h1 style="margin-top:4px;">'+escapeHtml(state.mecNome||"Mecânico")+' 👋</h1>'+
@@ -1946,32 +1945,27 @@ function openMailto(url){
     html += renderOutboxBanner();
     html += '<button class="btn btn-primary btn-block" data-action="new-apontamento" style="padding:17px;">➕ Novo apontamento</button>';
 
-    html += '<div class="kpi-row">'+
-      '<div class="kpi yellow"><div class="kpi-num">'+pending.length+'</div><div class="kpi-label">Em aberto</div></div>'+
-      '<div class="kpi green"><div class="kpi-num">'+done.length+'</div><div class="kpi-label">Concluídas</div></div>'+
-      '<div class="kpi blue"><div class="kpi-num">'+mine.length+'</div><div class="kpi-label">Total</div></div>'+
-    '</div>';
-
-    html += '<h2 style="margin-top:6px;">Minhas OS em aberto</h2>';
-    if(pending.length===0){
-      html += '<div class="empty-state"><div class="icon">✅</div>Nenhuma OS pendente no momento.</div>';
-    } else {
-      html += '<div class="stack">' + pending.map(renderMecOsCard).join("") + '</div>';
-    }
-    html += '<h2 style="margin-top:10px;">Aguardando mecânico · todos</h2>';
-    html += '<p class="muted" style="font-size:13px; font-weight:600; margin-top:-6px;">Peças já separadas pelo líder. Qualquer mecânico pode dar baixa.</p>';
     html += '<div class="segmented gestor-seg">'+
       [["", "Todas"]].concat(UNIDADES.map(function(u){ return [u,u]; })).map(function(x){
         return '<button type="button" data-action="mec-filtro-uni" data-val="'+escapeHtml(x[0])+'" class="'+(fUni===x[0]?"active":"")+'">'+escapeHtml(x[1])+'</button>';
       }).join("")+'</div>';
-    if(daUnidade.length===0){
-      html += '<div class="empty-state"><div class="icon">✅</div>Nada aguardando'+(fUni?' em '+escapeHtml(fUni):'')+'.</div>';
+
+    html += '<div class="kpi-row">'+
+      '<div class="kpi yellow"><div class="kpi-num">'+abertas.length+'</div><div class="kpi-label">Em aberto</div></div>'+
+      '<div class="kpi green"><div class="kpi-num">'+done.length+'</div><div class="kpi-label">Concluídas</div></div>'+
+      '<div class="kpi blue"><div class="kpi-num">'+lista.length+'</div><div class="kpi-label">Total</div></div>'+
+    '</div>';
+
+    html += '<h2 style="margin-top:6px;">OS em aberto'+(fUni?' · '+escapeHtml(fUni):' · todas as unidades')+'</h2>';
+    html += '<p class="muted" style="font-size:13px; font-weight:600; margin-top:-6px;">Qualquer mecânico pode confirmar o recebimento e dar baixa nas peças.</p>';
+    if(abertas.length===0){
+      html += '<div class="empty-state"><div class="icon">✅</div>Nenhuma OS em aberto'+(fUni?' em '+escapeHtml(fUni):'')+'.</div>';
     } else {
-      html += '<div class="stack">' + daUnidade.map(function(o){ return renderMecOsCard(o, true); }).join("") + '</div>';
+      html += '<div class="stack">' + abertas.map(function(o){ return renderMecOsCard(o, normMat(o.mecanicoMatricula)!==minhaMat); }).join("") + '</div>';
     }
     if(done.length){
       html += '<h2 style="margin-top:10px;">Histórico recente</h2>';
-      html += '<div class="stack">' + done.slice(0,4).map(renderMecOsCard).join("") + '</div>';
+      html += '<div class="stack">' + done.slice(0,4).map(function(o){ return renderMecOsCard(o, normMat(o.mecanicoMatricula)!==minhaMat); }).join("") + '</div>';
       html += '<button class="btn btn-ghost" data-action="nav-goto" data-route="consulta">Ver todos os serviços →</button>';
     }
     html += '</div>';
