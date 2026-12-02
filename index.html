@@ -590,6 +590,16 @@
   .ind-os{ display:flex; align-items:center; gap:12px; width:100%; background:transparent; border:0; border-bottom:1px solid var(--border); padding:10px 0; font:inherit; color:inherit; cursor:pointer; }
   .ind-os:last-child{ border-bottom:0; }
   .ind-dias{ flex:none; background:#FCEBC5; color:#5C3F00; border:1px solid var(--md-amber); border-radius:999px; padding:5px 10px; font-size:12px; font-weight:700; }
+  .cr-slot{ display:flex; flex-direction:column; gap:10px; padding:14px; border:1px solid var(--border); border-radius:14px; background:var(--surface); }
+  .pill-amber{ background:#FCEBC5; color:#5C3F00; } .pill-green{ background:#E3F1EA; color:#1D5A44; }
+  .cr-mec{ display:grid; grid-template-columns:52px 1fr auto; gap:8px 10px; align-items:center; font-size:13px; }
+  .ind-th{ font-size:11px; font-weight:700; letter-spacing:.08em; color:var(--text-muted); }
+  .cr-grid{ display:grid; grid-template-columns:44px repeat(3,minmax(0,1fr)); gap:8px; align-items:stretch; font-size:13px; }
+  .cr-grid > .ind-th{ text-align:center; }
+  .cr-cel{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border-radius:10px; padding:7px 2px; font-size:12px; font-weight:700; text-align:center; }
+  .cr-cel small{ font-size:10.5px; font-weight:600; }
+  .cr-ok{ background:#E3F1EA; color:#1D5A44; } .cr-falta{ background:#FCEBC5; color:#5C3F00; border:1px solid var(--md-amber); }
+  .cr-fut{ background:#EDE9E2; color:var(--text); } .cr-vazio{ background:#EDE9E2; color:var(--text-muted); }
   .ind-chips{ display:flex; flex-wrap:wrap; gap:6px; }
   .ind-draft{ border:2px solid var(--md-amber); }
   @media (min-width:900px){ .ind-num{ font-size:44px; } }
@@ -1064,7 +1074,7 @@ function openMailto(url){
     sigStrokes: [],
     sigHasStroke: false, recvOk: false,
     prog: [], progErr: null, progDraft: null, progBusy: false,
-    indSel: "auto", indUni: ""
+    indSel: "auto", indUni: "", indDia: "", cron: [], mecLista: null, cronDraft: {}, cronBusy: false, cronMsg: ""
   };
 
   var FRENTES_LIST = ["11", "12", "13", "14", "21", "22", "23", "24", "25"];
@@ -1150,7 +1160,11 @@ function openMailto(url){
     if(!db) return;
     try{
       db.collection("programacao").orderBy("criadoEm","desc").limit(40).onSnapshot(function(snap){
-        state.prog = snap.docs.map(function(d){ var b = d.data() || {}; b.id = d.id; return b; });
+        var todos = snap.docs.map(function(d){ var b = d.data() || {}; b.id = d.id; return b; });
+        state.cron = todos.filter(function(x){ return x.tipo==="cronograma"; });
+        var ml = todos.filter(function(x){ return x.tipo==="mecanicos"; })[0];
+        state.mecLista = ml && ml.lista && ml.lista.length ? ml : null;
+        state.prog = todos.filter(function(x){ return x.tipo!=="cronograma" && x.tipo!=="mecanicos"; });
         state.progErr = null;
         if(state.route==="indicadores"){ render(); }
       }, function(err){ state.progErr = err && err.code; });
@@ -1398,11 +1412,240 @@ function openMailto(url){
   function fmtDias(v){ return v==null ? "—" : v.toFixed(1).replace(".",","); }
   function progLabel(pg){ return fmtDia(pg.inicio)+" a "+fmtDia(pg.fim)+(pg.unidade?" · "+pg.unidade:""); }
 
+
+  /* Mecânicos por frente (lista de 02/12/2026; o supervisor pode trocar em Indicadores) */
+  var MECANICOS = [{"cracha":"37781","nome":"FLAVIO GARCIA ZANETTE","turno":"A","cargo":"Mec. colhedora III","frente":"11"},{"cracha":"51420","nome":"BRUNO CERVANTES DOS SANTOS","turno":"C","cargo":"Mec. colhedora II","frente":"11"},{"cracha":"3566","nome":"MAURICIO ROSA GURUGE","turno":"A","cargo":"Mec. colhedora III","frente":"12"},{"cracha":"65563","nome":"ANDRE SANCHES DOS SANTOS","turno":"C","cargo":"Mec. colhedora III","frente":"12"},{"cracha":"","nome":"EDMILSON GREGÓRIO DE OLIVEIRA","turno":"A","cargo":"Mec. colhedora I","frente":"12"},{"cracha":"66409","nome":"MAURICIO APARECIDO CARDOSO DE OLIVEIRA","turno":"B","cargo":"Mec. colhedora II","frente":"13"},{"cracha":"47087","nome":"KLEBER MENDES ROCHA","turno":"A","cargo":"Mec. colhedora II","frente":"13"},{"cracha":"66307","nome":"BRUNO ALEXANDRE ALVES","turno":"C","cargo":"Mec. colhedora II","frente":"13"},{"cracha":"33857","nome":"TIAGO CARDOSO DOS SANTOS","turno":"A","cargo":"Mec. colhedora III","frente":"14"},{"cracha":"41899","nome":"DANILO PEREIRA AVELINO GOMES","turno":"C","cargo":"Mec. colhedora II","frente":"14"},{"cracha":"45643","nome":"JOAO CARLOS COUTINHO DA SILVA","turno":"C","cargo":"Mec. colhedora II","frente":"21"},{"cracha":"46526","nome":"DEILSON PEREIRA RIBEIRO","turno":"A","cargo":"Mec. colhedora II","frente":"21"},{"cracha":"68000","nome":"NATANIEL SOUZA LIMA","turno":"A","cargo":"Mec. colhedora I","frente":"21"},{"cracha":"66218","nome":"WAGNER FELIPE MACHADO DOS SANTOS","turno":"A","cargo":"Mec. colhedora II","frente":"22"},{"cracha":"52505","nome":"IAGO PEREIRA","turno":"A","cargo":"Mec. colhedora II","frente":"22"},{"cracha":"49275","nome":"ANDERSON FRANCA RIBEIRO DOS SANTOS","turno":"C","cargo":"Mec. colhedora II","frente":"22"},{"cracha":"65391","nome":"ANDERSON DA SILVA NASCIMENTO","turno":"B","cargo":"Mec. colhedora I","frente":"22"},{"cracha":"48806","nome":"RODRIGO DA SILVA MARTINS","turno":"B","cargo":"Mec. colhedora II","frente":"23"},{"cracha":"50581","nome":"FABIO ALEX AFONSO","turno":"A","cargo":"Mec. colhedora III","frente":"23"},{"cracha":"50879","nome":"ANTONIO MARCOS DE SOUZA","turno":"C","cargo":"Mec. colhedora II","frente":"23"},{"cracha":"47207","nome":"UILIAN SOUZA DE MATOS","turno":"C","cargo":"Mec. colhedora III","frente":"24"},{"cracha":"66112","nome":"JAIME BARBOSA DE MENESES","turno":"B","cargo":"Mec. colhedora II","frente":"24"},{"cracha":"67638","nome":"GABRIEL ANTONIO GERALDO","turno":"A","cargo":"Mec. colhedora I","frente":"24"},{"cracha":"47131","nome":"ANDRE DA SILVA LOPES","turno":"A","cargo":"Mec. colhedora III","frente":"24"},{"cracha":"67901","nome":"THIAGO CORDEIRO DE SOUZA","turno":"B","cargo":"Mec. colhedora I","frente":"24"},{"cracha":"53493","nome":"VOLMAR DIETRICH","turno":"A","cargo":"Mec. colhedora III","frente":"25"},{"cracha":"35659","nome":"LUCINEI RODRIGUES LOURENCO","turno":"B","cargo":"Mec. colhedora II","frente":"25"},{"cracha":"35153","nome":"EDERSON CEZAR ARCAIN DOS SANTOS","turno":"C","cargo":"Mec. colhedora II","frente":"25"}];
+  function mecanicosAtuais(){ return state.mecLista ? state.mecLista.lista : MECANICOS; }
+  function normFrota(v){ return String(v==null?"":v).replace(/\D/g,"").replace(/^0+/,""); }
+  function cronDocs(uni){ return state.cron.filter(function(c){ return !uni || c.unidade===uni; }); }
+  function cronRange(docs){
+    var ini = "", fim = "";
+    docs.forEach(function(c){ if(!ini || c.inicio<ini) ini = c.inicio; if(!fim || c.fim>fim) fim = c.fim; });
+    return { inicio:ini, fim:fim };
+  }
+  function cronRealIndex(uni){
+    var idx = {};
+    osList().forEach(function(o){
+      if(o.gestorDeixouParar===false) return;
+      if(uni && o.unidade!==uni) return;
+      var d = osDay(o), f = normFrota(o.frotaNumero); if(!d || !f) return;
+      idx[d+"|"+f] = (idx[d+"|"+f]||0)+1;
+    });
+    return idx;
+  }
+  /* programado até hoje x realizado (frota com OS no dia programado, em qualquer turno) */
+  function cronCalc(docs, uni){
+    var hoje = todayStr(), idx = cronRealIndex(uni), porFrente = {}, prog = 0, real = 0;
+    docs.forEach(function(c){
+      Object.keys(c.dias||{}).sort().forEach(function(d){
+        if(d>hoje) return;
+        var fr = c.dias[d];
+        Object.keys(fr).forEach(function(f){
+          (fr[f]||[]).forEach(function(fro){
+            if(!fro) return;
+            var pf = porFrente[f] || (porFrente[f] = { prog:0, real:0 });
+            pf.prog++; prog++;
+            if(idx[d+"|"+normFrota(fro)]){ pf.real++; real++; }
+          });
+        });
+      });
+    });
+    return { prog:prog, real:real, porFrente:porFrente };
+  }
+  function cronDiaGrid(docs, dia, uni){
+    var idx = cronRealIndex(uni), hoje = todayStr(), linhas = [];
+    docs.forEach(function(c){
+      var fr = (c.dias||{})[dia]; if(!fr) return;
+      Object.keys(fr).forEach(function(f){
+        linhas.push({ frente:f, turnos:(fr[f]||[]).map(function(fro){
+          return { frota:fro, feito: !!(fro && idx[dia+"|"+normFrota(fro)]), futuro: dia>hoje };
+        }) });
+      });
+    });
+    linhas.sort(function(a,b){ return Number(a.frente)-Number(b.frente); });
+    return linhas;
+  }
+  function diaSemana(day){ return ["domingo","segunda","terça","quarta","quinta","sexta","sábado"][new Date(day+"T12:00:00").getDay()]; }
+
+  /* leitor do cronograma: abas "Frente N", turnos A/B/C nas linhas, dias nas colunas, célula "25150\nTrator" */
+  function parseCronograma(XLSX, wb, nomeArq){
+    var dias = {}, frentes = {}, total = 0, uni = "", frotas = {};
+    var tit = (nomeArq||"").toLowerCase();
+    if(/queiroz/.test(tit)) uni = "Queiroz"; else if(/clementina/.test(tit)) uni = "Clementina";
+    wb.SheetNames.forEach(function(nome){
+      var m = String(nome).match(/frente\s*(\d+)/i); if(!m) return;
+      var f = String(parseInt(m[1],10));
+      var rows = XLSX.utils.sheet_to_json(wb.Sheets[nome], { header:1, raw:true, defval:"" });
+      if(!uni && rows[0] && /queiroz/i.test(String(rows[0][0]))) uni = "Queiroz";
+      if(!uni && rows[0] && /clementina/i.test(String(rows[0][0]))) uni = "Clementina";
+      var hi = -1;
+      for(var i=0;i<Math.min(rows.length,6);i++){ if(/turno/i.test(String(rows[i][0]||""))){ hi = i; break; } }
+      if(hi<0) return;
+      var datas = rows[hi].map(function(v,j){ return j===0 ? "" : cellDay(v); });
+      for(var k=hi+1;k<rows.length;k++){
+        var turno = String(rows[k][0]||"").trim().toUpperCase(); var ti = "ABC".indexOf(turno);
+        if(ti<0 || turno.length!==1) continue;
+        for(var j=1;j<datas.length;j++){
+          var d = datas[j]; var cel = rows[k][j]; if(!d || cel==="" || cel==null) continue;
+          var fro = normFrota(String(cel).split(/\n/)[0]); if(!fro) continue;
+          var dd = dias[d] || (dias[d] = {}); var arr = dd[f] || (dd[f] = ["","",""]);
+          arr[ti] = fro; total++; frotas[fro] = 1;
+        }
+      }
+      frentes[f] = 1;
+    });
+    var ds = Object.keys(dias).sort();
+    if(!ds.length) return null;
+    var fl = Object.keys(frentes).sort(function(a,b){ return Number(a)-Number(b); });
+    if(!uni){ uni = fl.every(function(f){ return f.charAt(0)==="2"; }) ? "Queiroz" : (fl.every(function(f){ return f.charAt(0)==="1"; }) ? "Clementina" : ""); }
+    var tf = {}; ds.forEach(function(d){ Object.keys(dias[d]).forEach(function(f){ tf[f] = (tf[f]||0) + dias[d][f].filter(Boolean).length; }); });
+    return { tipo:"cronograma", unidade:uni, inicio:ds[0], fim:ds[ds.length-1], dias:dias, frentes:fl, frotas:Object.keys(frotas).length, total:total,
+      itens: fl.map(function(f){ return { frente:f, programado:tf[f]||0 }; }), arquivo:nomeArq, nDias:ds.length };
+  }
+  function handleCronFile(uniSlot, file){
+    if(!file) return;
+    state.cronBusy = true; state.cronMsg = ""; render();
+    var reader = new FileReader();
+    reader.onerror = function(){ state.cronBusy = false; state.cronMsg = "Não consegui abrir o arquivo."; render(); };
+    reader.onload = function(){
+      loadXlsx().then(function(XLSX){
+        var wb = XLSX.read(new Uint8Array(reader.result), { type:"array" });
+        var res = parseCronograma(XLSX, wb, file.name);
+        state.cronBusy = false;
+        if(!res){ state.cronMsg = "Não achei as abas \"Frente N\" com os turnos A, B e C nessa planilha."; render(); return; }
+        if(res.unidade && res.unidade!==uniSlot){ state.cronMsg = "Essa planilha é de "+res.unidade+". Suba no quadro de "+res.unidade+"."; render(); return; }
+        res.unidade = uniSlot;
+        state.cronDraft[uniSlot] = res; render();
+      }).catch(function(err){ state.cronBusy = false; state.cronMsg = (err && err.message && /internet/.test(err.message)) ? err.message : "Não consegui ler a planilha. Confira se é .xlsx."; render(); });
+    };
+    reader.readAsArrayBuffer(file);
+  }
+  function saveCron(){
+    var us = Object.keys(state.cronDraft); if(!us.length) return;
+    var agora = new Date().toISOString(), quem = state.liderNome || "Supervisor";
+    var docs = us.map(function(u){ var d = state.cronDraft[u]; d.criadoEm = agora; d.criadoPor = quem; d.id = "cron-"+u; return d; });
+    var fim = function(){ state.cronDraft = {}; state.cronMsg = "Indicadores atualizados."; state.indSel = "auto"; render(); };
+    if(!db){ state.cron = state.cron.filter(function(c){ return us.indexOf(c.unidade)<0; }).concat(docs); fim(); return; }
+    state.cronBusy = true; render();
+    Promise.all(docs.map(function(d){ var x = Object.assign({}, d); delete x.id; delete x.nDias; return db.collection("programacao").doc(d.id).set(x); }))
+      .then(function(){ state.cronBusy = false; fim(); })
+      .catch(function(err){ state.cronBusy = false; state.cronMsg = "Não consegui salvar ("+((err&&err.code)||"erro")+"). Confira o sinal; se continuar, a coleção \"programacao\" precisa ser liberada no Firebase."; render(); });
+  }
+  function handleMecFile(file){
+    if(!file) return;
+    state.cronBusy = true; state.cronMsg = ""; render();
+    var reader = new FileReader();
+    reader.onerror = function(){ state.cronBusy = false; state.cronMsg = "Não consegui abrir o arquivo."; render(); };
+    reader.onload = function(){
+      loadXlsx().then(function(XLSX){
+        var wb = XLSX.read(new Uint8Array(reader.result), { type:"array" });
+        var rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header:1, raw:true, defval:"" });
+        var h = (rows[0]||[]).map(function(x){ return String(x||"").toLowerCase(); });
+        var ic = h.findIndex(function(x){ return /cr[aá]cha|matr/.test(x); }), inm = h.findIndex(function(x){ return /nome/.test(x); }),
+            it = h.findIndex(function(x){ return /turno/.test(x); }), ig = h.findIndex(function(x){ return /cargo/.test(x); }), ia = h.findIndex(function(x){ return /aloca/.test(x); });
+        var lista = [];
+        if(inm>=0 && it>=0 && ia>=0){
+          rows.slice(1).forEach(function(r){
+            var nome = String(r[inm]||"").trim(); if(!nome) return;
+            lista.push({ cracha:String(ic>=0?r[ic]:"").replace(/^0+/,"").trim(), nome:nome, turno:String(r[it]||"").trim().toUpperCase(),
+              cargo:String(ig>=0?r[ig]:"").replace(/MECÂNICO DE COLHEDORA DE CANA /i,"Mec. colhedora "), frente:frenteKey(r[ia]) });
+          });
+        }
+        state.cronBusy = false;
+        if(!lista.length){ state.cronMsg = "Não achei as colunas Nome, Turno e Alocação na lista de mecânicos."; render(); return; }
+        var ok = function(){ state.cronMsg = "Lista atualizada: "+lista.length+" mecânicos."; render(); };
+        var doc = { tipo:"mecanicos", lista:lista, arquivo:file.name, criadoEm:new Date().toISOString() };
+        if(!db){ state.mecLista = doc; ok(); return; }
+        db.collection("programacao").doc("mecanicos-lista").set(doc).then(function(){ state.mecLista = doc; ok(); })
+          .catch(function(err){ state.cronMsg = "Não consegui salvar a lista ("+((err&&err.code)||"erro")+")."; render(); });
+      }).catch(function(){ state.cronBusy = false; state.cronMsg = "Não consegui ler a planilha."; render(); });
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function viewAtualizarDados(){
+    var h = '<div class="card stack"><div><h3>Atualizar dados do cronograma</h3>'+
+      '<p class="muted" style="font-size:13px;margin-top:4px;">Suba as duas planilhas do cronograma e toque em atualizar. Os indicadores se refazem na hora.</p></div>';
+    UNIDADES.forEach(function(u){
+      var c = state.cron.filter(function(x){ return x.unidade===u; })[0], dr = state.cronDraft[u];
+      var pill = dr ? '<span class="pill pill-amber">Pronta para atualizar</span>' : (c ? '<span class="pill pill-green">Carregada</span>' : '<span class="pill pill-gray">Sem planilha</span>');
+      var ref = dr || c, info = ref ? '<b>'+escapeHtml(ref.arquivo||"")+'</b><br>'+ref.frentes.length+' frente'+(ref.frentes.length>1?'s':'')+' ('+escapeHtml(ref.frentes.map(function(f){ return f; }).join(", "))+') · '+ref.frotas+' frotas<br>'+fmtDia(ref.inicio)+' a '+fmtDia(ref.fim) : 'Nenhuma planilha de '+escapeHtml(u)+' ainda.';
+      h += '<div class="cr-slot"><div class="row-between"><b>'+escapeHtml(u)+'</b>'+pill+'</div>'+
+        '<div class="ind-nota" style="word-break:break-all;">'+info+'</div>'+
+        '<label class="btn btn-secondary" for="cron-file-'+escapeHtml(u)+'" style="cursor:pointer;">⬆️ '+(c||dr?'Trocar planilha':'Subir planilha')+'</label>'+
+        '<input type="file" id="cron-file-'+escapeHtml(u)+'" data-cron-uni="'+escapeHtml(u)+'" accept=".xlsx,.xls" style="display:none;"></div>';
+    });
+    var nDraft = Object.keys(state.cronDraft).length;
+    h += '<button class="btn btn-primary btn-block" data-action="ind-cron-save"'+((nDraft&&!state.cronBusy)?'':' disabled')+' style="min-height:54px;">🔄 '+(state.cronBusy?'Atualizando…':'Atualizar indicadores')+'</button>';
+    if(state.cronMsg) h += '<div class="banner '+(/^Indicadores|^Lista/.test(state.cronMsg)?'banner-ok':'banner-warn')+'">'+escapeHtml(state.cronMsg)+'</div>';
+    var tot = state.cron.reduce(function(s,c){ return s+(c.total||0); },0);
+    var fr = {}; state.cron.forEach(function(c){ (c.frentes||[]).forEach(function(f){ fr[f]=1; }); });
+    var fro = state.cron.reduce(function(s,c){ return s+(c.frotas||0); },0);
+    var ult = state.cron.reduce(function(m,c){ return c.criadoEm>m?c.criadoEm:m; },"");
+    if(tot) h += '<div class="ind-nota"><b>'+tot.toLocaleString("pt-BR")+' serviços programados</b> em '+Object.keys(fr).length+' frentes e '+fro+' frotas'+(ult?'<br>Última atualização: '+new Date(ult).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):'')+'</div>';
+    h += '</div>';
+
+    // mecânicos
+    var ml = mecanicosAtuais(), por = {};
+    ml.forEach(function(m){ var f = m.frente; (por[f] = por[f] || { A:0, B:0, C:0, n:0 }); if(por[f][m.turno]!=null) por[f][m.turno]++; por[f].n++; });
+    var fs = Object.keys(por).sort(function(a,b){ return Number(a)-Number(b); });
+    var semB = [];
+    fs.forEach(function(f){ var q = []; ["A","B","C"].forEach(function(t){ if(!por[f][t]) q.push(t); }); if(q.length) semB.push('F'+f+' sem turno '+q.join("/")); });
+    h += '<div class="card stack"><div><h3>Mecânicos por frente · lista já dentro do app</h3>'+
+      '<p class="muted" style="font-size:13px;margin-top:4px;">'+ml.length+' mecânicos por frente e turno. Não precisa subir nada; troque a lista só quando mudar alguém.</p></div>'+
+      '<div class="cr-mec"><span class="ind-th">FRENTE</span><span class="ind-th">TURNOS</span><span class="ind-th" style="text-align:right;">PESSOAS</span>'+
+      fs.map(function(f){ var q = por[f]; return '<b>F'+escapeHtml(f)+'</b><span class="muted">'+["A","B","C"].filter(function(t){ return q[t]; }).map(function(t){ return t+q[t]; }).join(" · ")+'</span><b style="text-align:right;">'+q.n+'</b>'; }).join("")+'</div>'+
+      (semB.length ? '<div class="banner banner-warn">⚠️ '+escapeHtml(semB.join(" · "))+'. O cronograma programa frota em todos os turnos.</div>' : '')+
+      '<label class="btn btn-secondary" for="mec-file" style="cursor:pointer;">⬆️ Trocar lista de mecânicos (opcional)</label>'+
+      '<input type="file" id="mec-file" accept=".xlsx,.xls" style="display:none;"></div>';
+    return h;
+  }
+
+  function viewCronPeriodo(per, uni, sup){
+    var docs = cronDocs(uni), hoje = todayStr(), html = "";
+    var calc = cronCalc(docs, uni);
+    if(!calc.prog){
+      html += '<div class="card stack"><h3>Aderência ao programado</h3><p class="muted">O cronograma começa em <b>'+fmtDia(per.inicio)+'</b>. A aderência aparece a partir desse dia.</p></div>';
+    } else {
+      var ader = Math.round(calc.real/calc.prog*100), falta = calc.prog-calc.real, abaixo = 0;
+      var fs = Object.keys(calc.porFrente).sort(function(a,b){ return Number(a)-Number(b); });
+      var rows = fs.map(function(f){
+        var q = calc.porFrente[f], pct = Math.round(q.real/q.prog*100), low = pct<IND_META; if(low) abaixo++;
+        return '<div class="ind-row"><span class="ind-fr">Frente '+escapeHtml(f)+'</span><div class="ind-trk"><div class="ind-fill'+(low?' low':'')+'" style="width:'+Math.min(100,pct)+'%"></div></div><span class="ind-val'+(low?' low':'')+'">'+q.real+'/'+q.prog+' · '+pct+'%</span></div>';
+      }).join("");
+      html += '<div class="card stack"><h3>Aderência ao programado</h3>'+
+        '<div class="ind-big"><span class="ind-num">'+ader+'%</span><span class="muted">'+calc.real+' de '+calc.prog+' frotas com OS no dia programado</span></div>'+
+        '<div class="ind-trk ind-trk-lg"><div class="ind-fill" style="width:'+Math.min(100,ader)+'%"></div></div>'+
+        '<p class="muted" style="font-size:13px;">Meta: '+IND_META+'%'+(falta?' · faltam '+falta+' no período até hoje':' · programação cumprida')+'. Conta a OS aberta na frota, em qualquer turno.</p></div>';
+      html += '<div class="card stack"><div class="row-between"><h3>Frotas atendidas por frente</h3><span class="muted" style="font-size:12px;">feito / programado</span></div>'+rows+
+        (abaixo ? '<div class="banner banner-warn">⚠️ '+abaixo+' frente'+(abaixo>1?'s':'')+' abaixo da meta de '+IND_META+'%</div>' : '')+'</div>';
+    }
+    // programado do dia
+    var dia = state.indDia || (hoje<per.inicio ? per.inicio : (hoje>per.fim ? per.fim : hoje));
+    if(dia<per.inicio) dia = per.inicio; if(dia>per.fim) dia = per.fim;
+    var grid = cronDiaGrid(docs, dia, uni);
+    html += '<div class="card stack"><div class="row-between"><h3>Programado do dia</h3>'+
+      '<input type="date" id="ind-dia" value="'+escapeHtml(dia)+'" min="'+escapeHtml(per.inicio)+'" max="'+escapeHtml(per.fim)+'" style="max-width:150px;"></div>'+
+      '<p class="muted" style="font-size:13px;">'+diaSemana(dia)+', '+fmtDia(dia)+(dia>hoje?' · ainda por vir':'')+'</p>'+
+      '<div class="cr-grid"><span></span><span class="ind-th">TURNO A</span><span class="ind-th">TURNO B</span><span class="ind-th">TURNO C</span>'+
+      grid.map(function(l){
+        return '<b>F'+escapeHtml(l.frente)+'</b>'+l.turnos.map(function(t){
+          if(!t.frota) return '<span class="cr-cel cr-vazio">—</span>';
+          var cls = t.futuro ? 'cr-fut' : (t.feito ? 'cr-ok' : 'cr-falta');
+          var lbl = t.futuro ? 'programada' : (t.feito ? '✓ com OS' : 'falta');
+          return '<span class="cr-cel '+cls+'"><small>'+lbl+'</small>'+escapeHtml(t.frota)+'</span>';
+        }).join("");
+      }).join("")+'</div>'+
+      '<div class="ind-nota">O turno é só pra cada mecânico saber o que é dele. A aderência usa o <b>dia</b>: abriu OS naquela frota no dia programado, está feito.</div></div>';
+    return html;
+  }
+
   function indPeriodo(){
     var hoje = todayStr();
     var sel = state.indSel;
     if(sel==="30d") return { tipo:"30d", inicio:addDays(hoje,-29), fim:hoje, label:"Últimos 30 dias" };
     if(sel==="tudo") return { tipo:"tudo", inicio:"", fim:"", label:"Todo o histórico" };
+    if((sel==="auto"||!sel) && state.cron.length){ var rg = cronRange(state.cron); return { tipo:"cron", inicio:rg.inicio, fim:rg.fim, label:"Cronograma de "+fmtDia(rg.inicio)+" a "+fmtDia(rg.fim) }; }
     var pg = null;
     if(sel && sel!=="auto"){ pg = state.prog.find(function(x){ return x.id===sel; }) || null; }
     if(!pg){ pg = state.prog.find(function(x){ return x.inicio<=hoje && hoje<=x.fim; }) || state.prog[0] || null; }
@@ -1456,11 +1699,14 @@ function openMailto(url){
     '</div>';
 
     if(sup){
+      html += viewAtualizarDados();
+      html += '<details class="card" style="padding:12px 14px;"><summary style="font-weight:700;cursor:pointer;">Outro formato: planilha simples (frente + quantidade)</summary><div class="stack" style="margin-top:12px;">';
       html += '<div class="ind-acoes">'+
-        '<label class="btn btn-primary" for="prog-file" style="cursor:pointer;">📎 Anexar planilha de programação</label>'+
+        '<label class="btn btn-secondary" for="prog-file" style="cursor:pointer;">📎 Planilha simples (frente + quantidade)</label>'+
         '<input type="file" id="prog-file" accept=".xlsx,.xls,.csv" style="display:none;">'+
         '<button class="btn btn-secondary" data-action="ind-modelo">⬇️ Baixar modelo</button>'+
       '</div>';
+      html += '</div></details>';
       if(state.progBusy) html += '<div class="banner banner-ok">Lendo a planilha…</div>';
       if(state.progDraft) html += renderProgDraft(state.progDraft);
     }
@@ -1473,7 +1719,9 @@ function openMailto(url){
       var f = frenteKey(o.frente); if(!f) return;
       realPorFrente[f] = (realPorFrente[f]||0)+1; realTotal++;
     });
-    if(per.tipo==="prog"){
+    if(per.tipo==="cron"){
+      html += viewCronPeriodo(per, uni, sup);
+    } else if(per.tipo==="prog"){
       var itens = per.prog.itens || [];
       var progTot = 0, realProg = 0, abaixo = 0;
       var rows = itens.map(function(it){
@@ -2656,6 +2904,13 @@ function openMailto(url){
     if(state.route==="indicadores"){
       var pf = document.getElementById("prog-file");
       if(pf){ pf.addEventListener("change", function(){ var f = pf.files && pf.files[0]; pf.value = ""; handleProgFile(f); }); }
+      app.querySelectorAll("input[data-cron-uni]").forEach(function(inp){
+        inp.addEventListener("change", function(){ var f = inp.files && inp.files[0]; var u = inp.getAttribute("data-cron-uni"); inp.value = ""; handleCronFile(u, f); });
+      });
+      var mf = document.getElementById("mec-file");
+      if(mf){ mf.addEventListener("change", function(){ var f = mf.files && mf.files[0]; mf.value = ""; handleMecFile(f); }); }
+      var idia = document.getElementById("ind-dia");
+      if(idia){ idia.addEventListener("change", function(){ state.indDia = idia.value; render(); }); }
       var isel = document.getElementById("ind-sel");
       if(isel){ isel.addEventListener("change", function(){ state.indSel = isel.value; render(); }); }
       var iuni = document.getElementById("ind-uni");
@@ -2900,6 +3155,7 @@ function openMailto(url){
     if(action==="lider-confirm-separacao"){ confirmSeparacao(); return; }
 
     if(action==="ind-confirm"){ confirmProg(); return; }
+    if(action==="ind-cron-save"){ saveCron(); return; }
     if(action==="ind-cancel"){ state.progDraft = null; render(); return; }
     if(action==="ind-modelo"){ baixarModelo(); return; }
     if(action==="open-consulta-os"){ state.consultaOsId = t.getAttribute("data-id"); state.route = "consulta-detail"; render(); return; }
