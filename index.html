@@ -620,6 +620,10 @@
   .cr-slot{ display:flex; flex-direction:column; gap:12px; padding:16px; }
   .cr-go{ min-height:56px; font-size:16px; font-weight:800; }
   .cr-go:disabled{ opacity:.45; cursor:default; }
+  .cr-nav{ display:flex; align-items:center; gap:10px; }
+  .cr-nav > .btn{ width:48px; min-height:48px; font-size:24px; padding:0; flex:none; }
+  .cr-nav-mid{ flex:1; display:flex; align-items:center; gap:8px; min-width:0; }
+  .cr-nav-mid input{ flex:1; min-width:0; }
   .cr-sep{ height:1px; background:var(--border); margin:4px 0; }
   .btn-block{ width:100%; justify-content:center; text-align:center; }
   .pill-amber{ background:#FCEBC5; color:#5C3F00; } .pill-green{ background:#E3F1EA; color:#1D5A44; }
@@ -1105,7 +1109,7 @@ function openMailto(url){
     sigStrokes: [],
     sigHasStroke: false, recvOk: false,
     prog: [], progErr: null, progDraft: null, progBusy: false,
-    indSel: "auto", indUni: "", indDia: "", cron: [], mecLista: null, cronDraft: {}, cronBusy: false, cronMsg: ""
+    indSel: "auto", indUni: "", indDia: "", cronDia: "", cronUni: null, cron: [], mecLista: null, cronDraft: {}, cronBusy: false, cronMsg: ""
   };
 
   var FRENTES_LIST = ["11", "12", "13", "14", "21", "22", "23", "24", "25"];
@@ -1203,7 +1207,7 @@ function openMailto(url){
         state.mecLista = ml && ml.lista && ml.lista.length ? ml : null;
         state.prog = todos.filter(function(x){ return x.tipo!=="cronograma" && x.tipo!=="mecanicos"; });
         state.progErr = null;
-        if(state.route==="indicadores"||state.route==="ind-dados"){ render(); }
+        if(state.route==="indicadores"||state.route==="ind-dados"||state.route==="cronograma"){ render(); }
       }, function(err){ state.progErr = err && err.code; });
     }catch(e){}
   }
@@ -1700,6 +1704,53 @@ function openMailto(url){
     }
     return html;
   }
+
+  /* Cronograma (calendário): frente x turno x frota, para todos os perfis */
+  function cronUniAtual(){
+    if(state.cronUni!=null) return state.cronUni;
+    if(state.role==="lider" && state.liderCad) return state.liderCad.unidade;
+    if(state.role==="mecanico") return mecFiltroAtual();
+    return "";
+  }
+  function viewCronograma(){
+    var hoje = todayStr(), uni = cronUniAtual(), docs = cronDocs(uni);
+    var html = '<div class="stack ind">';
+    html += '<div><p class="eyebrow">Cronograma</p><h1>Programação por turno</h1>'+
+      '<p class="muted" style="margin-top:4px;">Frota programada em cada frente e turno, dia a dia.</p></div>';
+    if(!state.cron.length){
+      return html + '<div class="empty-state"><div class="icon">🗓️</div>O supervisor ainda não subiu o cronograma.</div></div>';
+    }
+    var rg = cronRange(docs.length?docs:state.cron);
+    var dia = state.cronDia || (hoje<rg.inicio ? rg.inicio : (hoje>rg.fim ? rg.fim : hoje));
+    if(dia<rg.inicio) dia = rg.inicio; if(dia>rg.fim) dia = rg.fim;
+    html += '<div class="segmented gestor-seg">'+["",].concat(UNIDADES).map(function(u){
+      return '<button type="button" data-action="cron-uni" data-val="'+escapeHtml(u)+'" class="'+(uni===u?"active":"")+'">'+(u?escapeHtml(u):"Todas")+'</button>';
+    }).join("")+'</div>';
+    html += '<div class="cr-nav"><button type="button" class="btn btn-secondary" data-action="cron-dia" data-d="-1" aria-label="Dia anterior"'+(dia<=rg.inicio?' disabled':'')+'>‹</button>'+
+      '<div class="cr-nav-mid"><input type="date" class="cron-dia-inp" value="'+escapeHtml(dia)+'" min="'+escapeHtml(rg.inicio)+'" max="'+escapeHtml(rg.fim)+'">'+
+      '<button type="button" class="btn btn-ghost btn-sm" data-action="cron-dia" data-d="hoje">Hoje</button></div>'+
+      '<button type="button" class="btn btn-secondary" data-action="cron-dia" data-d="1" aria-label="Próximo dia"'+(dia>=rg.fim?' disabled':'')+'>›</button></div>';
+    var grid = cronDiaGrid(docs, dia, uni);
+    html += '<div class="card stack"><div class="row-between"><h3>'+diaSemana(dia).replace(/^./,function(c){ return c.toUpperCase(); })+', '+fmtDia(dia)+'</h3>'+
+      '<span class="muted" style="font-size:12px;">'+(dia===hoje?'hoje':(dia>hoje?'por vir':'passado'))+'</span></div>';
+    if(!grid.length){
+      html += '<p class="muted">Nenhuma frota programada nesse dia'+(uni?' em '+escapeHtml(uni):'')+'.</p>';
+    } else {
+      html += '<div class="cr-grid"><span></span><span class="ind-th">TURNO A</span><span class="ind-th">TURNO B</span><span class="ind-th">TURNO C</span>'+
+        grid.map(function(l){
+          return '<b>F'+escapeHtml(l.frente)+'</b>'+l.turnos.map(function(t){
+            if(!t.frota) return '<span class="cr-cel cr-vazio">—</span>';
+            var cls = t.futuro ? 'cr-fut' : (t.feito ? 'cr-ok' : 'cr-falta');
+            var lbl = t.futuro ? 'programada' : (t.feito ? '✓ com OS' : 'falta');
+            return '<span class="cr-cel '+cls+'"><small>'+lbl+'</small>'+escapeHtml(t.frota)+'</span>';
+          }).join("");
+        }).join("")+'</div>';
+    }
+    html += '</div>';
+    html += '<div class="ind-nota">Cronograma de '+fmtDia(rg.inicio)+' a '+fmtDia(rg.fim)+'. "Com OS" = já existe apontamento dessa frota no dia.</div>';
+    html += '</div>';
+    return html;
+  }
   function viewCronPeriodo(per, uni, sup){ return cronDiaHtml(per, uni) + cronPeriodoHtml(per, uni); }
 
   function indSeries(per, uni, realPorFrente){
@@ -2050,12 +2101,14 @@ function openMailto(url){
       return [
         { route:"lider-home", icon:"📋", label:"Fila" },
         { route:"consulta", icon:"📜", label:"Serviços" },
+        { route:"cronograma", icon:"🗓️", label:"Cronograma" },
         { route:"indicadores", icon:"📊", label:"Indicadores" }
       ];
     }
     return [
       { route:"mec-home", icon:"🏠", label:"Início" },
       { action:"new-apontamento", icon:"➕", label:"Novo" },
+      { route:"cronograma", icon:"🗓️", label:"Cronograma" },
       { route:"consulta", icon:"📜", label:"Serviços" }
     ];
   }
@@ -2064,6 +2117,7 @@ function openMailto(url){
     if(item.route==="mec-home") return state.route==="mec-home";
     if(item.route==="lider-home") return state.route==="lider-home";
     if(item.route==="consulta") return state.route==="consulta" || state.route==="consulta-detail";
+    if(item.route==="cronograma") return state.route==="cronograma";
     if(item.route==="indicadores") return state.route==="indicadores" || state.route==="ind-dados";
     return false;
   }
@@ -2123,6 +2177,7 @@ function openMailto(url){
       case "lider-detail": html += viewLiderDetail(); break;
       case "lider-cadastro": html += viewLiderCadastro(); break;
       case "consulta": html += viewConsulta(); break;
+      case "cronograma": html += viewCronograma(); break;
       case "consulta-detail": html += viewConsultaDetail(); break;
       case "indicadores": html += viewIndicadores(); break;
       case "ind-dados": html += viewAtualizarDados(); break;
@@ -3024,6 +3079,10 @@ function openMailto(url){
       var rok = document.getElementById("recv-ok");
       if(rok){ rok.addEventListener("change", function(){ state.recvOk = rok.checked; var c = rok.closest(".ok-card"); if(c) c.classList.toggle("ok-on", rok.checked); }); }
     }
+    if(state.route==="cronograma"){
+      var cdi = app.querySelector(".cron-dia-inp");
+      if(cdi){ cdi.addEventListener("change", function(){ state.cronDia = cdi.value; render(); }); }
+    }
     if(state.route==="indicadores"||state.route==="ind-dados"){
       var pf = document.getElementById("prog-file");
       if(pf){ pf.addEventListener("change", function(){ var f = pf.files && pf.files[0]; pf.value = ""; handleProgFile(f); }); }
@@ -3282,6 +3341,14 @@ function openMailto(url){
 
     if(action==="ind-confirm"){ confirmProg(); return; }
     if(action==="ind-cron-save"){ saveCron(); return; }
+    if(action==="cron-uni"){ state.cronUni = t.getAttribute("data-val")||""; render(); return; }
+    if(action==="cron-dia"){
+      var dv = t.getAttribute("data-d"), rg2 = cronRange(cronDocs(cronUniAtual()).length?cronDocs(cronUniAtual()):state.cron);
+      var cur = state.cronDia || todayStr();
+      state.cronDia = dv==="hoje" ? todayStr() : addDays(cur, Number(dv));
+      if(state.cronDia<rg2.inicio) state.cronDia = rg2.inicio; if(state.cronDia>rg2.fim) state.cronDia = rg2.fim;
+      render(); return;
+    }
     if(action==="ind-cancel"){ state.progDraft = null; render(); return; }
     if(action==="ind-modelo"){ baixarModelo(); return; }
     if(action==="open-consulta-os"){ state.consultaOsId = t.getAttribute("data-id"); state.route = "consulta-detail"; render(); return; }
