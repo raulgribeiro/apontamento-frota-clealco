@@ -1116,6 +1116,12 @@ function openMailto(url){
   function emailValido(e){
     return /^[a-z0-9._%+-]+@clealco\.com\.br$/.test(String(e || "").trim().toLowerCase());
   }
+  function isInspetor(){ return state.role==="lider" && !!state.liderCad && state.liderCad.papel==="inspetor"; }
+  function papelSeg(atual){
+    return '<div class="segmented gestor-seg">' + [["lider","Líder"],["inspetor","Inspetor"]].map(function(x){
+      return '<button type="button" data-action="set-lc-papel" data-val="'+x[0]+'" class="'+((atual||"lider")===x[0]?"active":"")+'">'+x[1]+'</button>';
+    }).join("") + '</div>';
+  }
   function unidadeSeg(action, atual){
     return '<div class="segmented gestor-seg">' + UNIDADES.map(function(u){
       return '<button type="button" data-action="' + action + '" data-val="' + escapeHtml(u) + '" class="' + (atual === u ? "active" : "") + '">' + escapeHtml(u) + '</button>';
@@ -1216,11 +1222,12 @@ function openMailto(url){
     var nome = (d.nome || "").trim();
     var email = (d.email || "").trim().toLowerCase();
     var unidade = d.unidade || "";
-    if(!nome){ state.error = "Informe o nome do líder."; render(); return; }
+    if(!nome){ state.error = "Informe o seu nome."; render(); return; }
     if(UNIDADES.indexOf(unidade) < 0){ state.error = "Escolha a unidade."; render(); return; }
     if(!emailValido(email)){ state.error = "Use um e-mail corporativo " + EMAIL_DOMAIN + "."; render(); return; }
     var antigo = state.liderCad;
-    var cad = { nome: nome, unidade: unidade, email: email };
+    var papel = d.papel === "inspetor" ? "inspetor" : "lider";
+    var cad = { nome: nome, unidade: unidade, email: email, papel: papel };
     state.liderCad = cad;
     state.liderNome = nome;
     lsSet("af_liderCad", cad);
@@ -1234,7 +1241,7 @@ function openMailto(url){
       render();
       return;
     }
-    db.collection("lideres").doc(email).set({ nome: nome, unidade: unidade, email: email, updatedAt: new Date().toISOString() })
+    db.collection("lideres").doc(email).set({ nome: nome, unidade: unidade, email: email, papel: papel, updatedAt: new Date().toISOString() })
       .then(function(){
         if(antigo && antigo.email && antigo.email !== email){
           return db.collection("lideres").doc(antigo.email).delete().catch(function(){});
@@ -2247,7 +2254,7 @@ function openMailto(url){
     }
     if(state.route==="lider-detail"){
       var os = findOs(state.currentOsId);
-      if(os && os.status==="pecas_pendentes"){
+      if(os && os.status==="pecas_pendentes" && !isInspetor()){
         return (
           '<div class="action-bar"><div class="action-bar-inner">'+
             '<button class="btn btn-secondary" data-action="go-lider-home">Voltar</button>'+
@@ -2276,7 +2283,7 @@ function openMailto(url){
           '</button>'+
           '<button class="role-card" data-action="pick-role" data-role="lider">'+
             '<div class="role-icon blue">📋</div>'+
-            '<div><h3>Sou Líder</h3><p class="muted" style="margin-top:3px; font-size:13.5px; font-weight:600;">Separar peças e liberar entrega</p></div>'+
+            '<div><h3>Sou Líder ou Inspetor</h3><p class="muted" style="margin-top:3px; font-size:13.5px; font-weight:600;">Líder separa as peças; inspetor acompanha a unidade</p></div>'+
           '</button>'+
           '<button class="role-card" data-action="pick-role" data-role="supervisor">'+
             '<div class="role-icon blue">👁️</div>'+
@@ -2674,7 +2681,7 @@ function openMailto(url){
     var emAndamento = all.filter(function(o){ return o.status==="aguardando_assinatura" || o.status==="aguardando_aplicacao"; });
     var historico = all.filter(function(o){ return o.status==="concluida"; });
     var html = '<div class="stack">';
-    html += '<p class="eyebrow">'+(state.role==="supervisor"?"Supervisor / Coordenador":"Líder")+'</p><h1 style="margin-top:4px;">Fila de peças 📋</h1>';
+    html += '<p class="eyebrow">'+(state.role==="supervisor"?"Supervisor / Coordenador":(isInspetor()?"Inspetor":"Líder"))+'</p><h1 style="margin-top:4px;">Fila de peças 📋</h1>';
     var cad = state.liderCad;
     if(state.role==="supervisor"){
       var opts = [""].concat(UNIDADES);
@@ -2684,7 +2691,7 @@ function openMailto(url){
       html += '<p class="muted" style="font-weight:700; font-size:13px;">'+(state.supUnidade ? 'Mostrando só a unidade '+escapeHtml(state.supUnidade) : 'Mostrando todas as unidades')+' · '+all.length+' OS</p>';
     } else if(cad){
       html += '<div class="card"><div class="row-between">'+
-        '<div><p class="eyebrow" style="margin-bottom:2px;">Líder da unidade</p><h2 style="margin:0;">'+escapeHtml(cad.unidade)+'</h2>'+
+        '<div><p class="eyebrow" style="margin-bottom:2px;">'+(cad.papel==="inspetor"?'Inspetor':'Líder')+' da unidade</p><h2 style="margin:0;">'+escapeHtml(cad.unidade)+'</h2>'+
         '<p class="muted" style="font-size:13px; font-weight:600;">'+escapeHtml(cad.email)+'</p></div>'+
         '<button class="btn btn-secondary" data-action="lider-editar-cadastro">Editar cadastro</button></div></div>';
       html += '<div class="tabs">'+
@@ -2717,13 +2724,15 @@ function openMailto(url){
   }
 
   function viewLiderCadastro(){
-    var d = state.lcDraft || (state.lcDraft = state.liderCad ? Object.assign({}, state.liderCad) : { nome: "", unidade: "", email: "" });
+    var d = state.lcDraft || (state.lcDraft = state.liderCad ? Object.assign({}, state.liderCad) : { nome: "", unidade: "", email: "", papel: "lider" });
     var html = '<div class="stack">';
     if(state.liderCad){ html += '<button class="back-link" data-action="go-lider-home">← Voltar para a fila</button>'; }
-    html += '<p class="eyebrow">Líder</p><h1 style="margin-top:4px;">Cadastro do líder</h1>';
-    html += '<p class="muted" style="font-weight:600;">Faça uma vez. As OS da sua unidade chegam na sua fila e no seu e-mail.</p>';
+    var insp = d.papel === "inspetor";
+    html += '<p class="eyebrow">'+(insp?'Inspetor':'Líder')+'</p><h1 style="margin-top:4px;">Cadastro '+(insp?'do inspetor':'do líder')+'</h1>';
+    html += '<p class="muted" style="font-weight:600;">Faça uma vez. As OS da sua unidade chegam na sua fila e no seu e-mail'+(insp?' para você acompanhar.':'.')+'</p>';
     html += '<div class="card stack">'+
-      '<div class="field"><label class="field-label" for="in-lcNome">Nome do líder</label>'+
+      '<div class="field"><label class="field-label">Função</label>'+papelSeg(d.papel)+'</div>'+
+      '<div class="field"><label class="field-label" for="in-lcNome">Seu nome</label>'+
         '<input type="text" id="in-lcNome" value="'+escapeHtml(d.nome)+'" placeholder="Seu nome completo" autocomplete="off"></div>'+
       '<div class="field"><label class="field-label">Unidade</label>'+unidadeSeg("set-lc-unidade", d.unidade)+'</div>'+
       '<div class="field"><label class="field-label" for="in-lcEmail">E-mail corporativo</label>'+
@@ -2791,7 +2800,14 @@ function openMailto(url){
     }
     html += '<div class="card">';
     html += '<h3 style="margin-bottom:8px;">Peças solicitadas</h3>';
-    if(os.status==="pecas_pendentes"){
+    if(os.status==="pecas_pendentes" && isInspetor()){
+      (os.pecas||[]).forEach(function(p){
+        html += '<div class="row-between" style="padding:7px 0; border-bottom:1px solid var(--border);">'+
+          '<span style="font-weight:600;">'+escapeHtml(p.nome)+' <span class="mono muted">x'+escapeHtml(p.qtd||"1")+'</span></span>'+
+          '<span class="pill pill-gray">Aguardando o líder</span></div>';
+      });
+      html += '<p class="muted" style="font-size:12.5px; margin-top:8px; font-weight:600;">Você acompanha esta OS. Quem separa as peças é o líder da unidade.</p>';
+    } else if(os.status==="pecas_pendentes"){
       html += '<p class="muted" style="font-size:13px; margin-bottom:8px; font-weight:600;">Marque o que você vai separar e entregar ao mecânico agora.</p>';
       (os.pecas||[]).forEach(function(p){
         html += (
@@ -3174,6 +3190,10 @@ function openMailto(url){
     if(action==="go-mec-home"){ state.route="mec-home"; state.currentOsId=null; render(); return; }
     if(action==="go-lider-home"){ state.route="lider-home"; state.currentOsId=null; render(); return; }
     if(action==="set-unidade"){ state.wizard.unidade = t.getAttribute("data-val"); render(); return; }
+    if(action==="set-lc-papel"){
+      state.lcDraft = state.lcDraft || { nome: "", email: "", unidade: "" };
+      state.lcDraft.papel = t.getAttribute("data-val"); render(); return;
+    }
     if(action==="set-lc-unidade"){
       state.lcDraft = state.lcDraft || { nome: "", email: "", unidade: "" };
       state.lcDraft.unidade = t.getAttribute("data-val"); render(); return;
@@ -3344,7 +3364,7 @@ function openMailto(url){
 
   function confirmSeparacao(){
     var os = findOs(state.currentOsId);
-    if(!os) return;
+    if(!os || isInspetor()) return;
     var checks = app.querySelectorAll("[data-separar-id]");
     var selected = {};
     checks.forEach(function(c){ selected[c.getAttribute("data-separar-id")] = c.checked; });
