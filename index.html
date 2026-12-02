@@ -1721,10 +1721,6 @@ function openMailto(url){
         UNIDADES.map(function(u){ return '<option'+(state.indUni===u?" selected":"")+'>'+escapeHtml(u)+'</option>'; }).join("")+'</select></label>' : '')+
     '</div>';
 
-    if(sup){
-      html += '<button class="btn btn-primary btn-block" data-action="nav-goto" data-route="ind-dados" style="min-height:52px;">🔄 Atualizar dados do cronograma</button>';
-    }
-
     // programado x realizado
     var realPorFrente = {};
     var realTotal = 0;
@@ -1821,6 +1817,9 @@ function openMailto(url){
             '<span class="ind-dias">'+Math.floor(x.d)+' dia'+(Math.floor(x.d)===1?'':'s')+'</span></button>';
         }).join("")+
       '</div>';
+    }
+    if(sup){
+      html += '<div class="cr-sep"></div><button class="btn btn-primary btn-block" data-action="nav-goto" data-route="ind-dados" style="min-height:52px;">🔄 Atualizar dados do cronograma</button>';
     }
     html += '</div>';
     return html;
