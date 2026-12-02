@@ -1567,9 +1567,9 @@ function openMailto(url){
     reader.readAsArrayBuffer(file);
   }
 
-  function viewAtualizarDados(){
+  function viewAtualizarDados(inline){
     var h = '<div class="stack ind">';
-    h += '<button class="back-link" data-action="nav-goto" data-route="indicadores">← Voltar aos indicadores</button>';
+    if(!inline) h += '<button class="back-link" data-action="nav-goto" data-route="indicadores">← Voltar aos indicadores</button>';
     h += '<div><p class="eyebrow">Programação</p><h1>Atualizar dados</h1>'+
       '<p class="muted" style="margin-top:4px;">Suba as duas planilhas do cronograma e toque em atualizar. Os indicadores se refazem na hora.</p></div>';
     UNIDADES.forEach(function(u){
@@ -1819,7 +1819,7 @@ function openMailto(url){
       '</div>';
     }
     if(sup){
-      html += '<div class="cr-sep"></div><button class="btn btn-primary btn-block" data-action="nav-goto" data-route="ind-dados" style="min-height:52px;">🔄 Atualizar dados do cronograma</button>';
+      html += '<div class="cr-sep"></div>'+viewAtualizarDados(true);
     }
     html += '</div>';
     return html;

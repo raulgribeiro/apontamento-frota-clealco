@@ -3,7 +3,7 @@
  * - Bibliotecas do Firebase e fontes: guardadas na primeira vez e servidas do celular depois.
  * - Dados (Firestore/Storage/login/Power Automate): nunca passam por aqui.
  * Para forçar atualização nos aparelhos, aumente a versão abaixo. */
-var VERSION = "af-v10";
+var VERSION = "af-v11";
 var SHELL = ["./", "index.html", "manifest.json"];
 var CDN = [
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",
