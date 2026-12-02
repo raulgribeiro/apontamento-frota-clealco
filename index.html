@@ -590,6 +590,33 @@
   .ind-os{ display:flex; align-items:center; gap:12px; width:100%; background:transparent; border:0; border-bottom:1px solid var(--border); padding:10px 0; font:inherit; color:inherit; cursor:pointer; }
   .ind-os:last-child{ border-bottom:0; }
   .ind-dias{ flex:none; background:#FCEBC5; color:#5C3F00; border:1px solid var(--md-amber); border-radius:999px; padding:5px 10px; font-size:12px; font-weight:700; }
+  .shell-wide{ }
+  .ind-pc{ display:none; }
+  .ch-wrap{ display:flex; align-items:flex-end; gap:6px; min-height:250px; }
+  .ch-col{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:6px; justify-content:flex-end; }
+  .ch-bars{ display:flex; align-items:flex-end; gap:4px; height:200px; }
+  .ch-bar{ position:relative; width:16px; border-radius:5px 5px 0 0; background:var(--md-amber); }
+  .ch-bar.ch-p{ background:#D9D5CD; } .ch-bar.low{ background:#C9852A; }
+  .ch-bar span{ position:absolute; top:-16px; left:50%; transform:translateX(-50%); font-size:11px; font-weight:700; color:var(--text); }
+  .ch-col b{ font-size:12px; } .ch-col small{ font-size:11px; color:var(--text-muted); font-weight:600; } .ch-col small.low{ color:#8A4B00; font-weight:700; }
+  .ch-leg{ display:flex; gap:12px; font-size:12px; color:var(--text-muted); flex-wrap:wrap; align-items:center; }
+  .ch-leg i, .ind-kl i{ display:inline-block; width:10px; height:10px; border-radius:3px; background:var(--md-amber); margin-right:6px; }
+  .ch-leg i.ch-p{ background:#D9D5CD; } .ch-leg i.low{ background:#C9852A; } .ind-kl i.ch-m{ background:#6B5B45; }
+  .ind-kpis{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+  .ind-kpi{ padding:18px; display:flex; flex-direction:column; gap:8px; }
+  .ind-kl{ font-size:13px; font-weight:700; display:flex; align-items:center; }
+  .ind-kpi .ind-num small{ font-size:16px; font-weight:700; }
+  .ind-ks{ font-size:12px; color:var(--text-muted); } .ind-ks b.low{ color:#8A4B00; }
+  .ind-two{ display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:20px; align-items:start; }
+  .ind-link{ background:none; border:0; font:inherit; font-size:13px; font-weight:700; color:var(--text); text-decoration:underline; text-decoration-color:var(--md-amber); cursor:pointer; }
+  .ind-osr{ display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) minmax(0,1.2fr) minmax(0,.9fr) 90px; gap:12px; align-items:center; font-size:13px; padding:11px 0; border:0; border-bottom:1px solid var(--border); background:transparent; text-align:left; font-family:inherit; color:inherit; width:100%; cursor:pointer; }
+  .ind-osr.ind-osh{ cursor:default; font-size:11px; font-weight:700; letter-spacing:.08em; color:var(--text-muted); padding-top:0; }
+  @media (min-width:860px){
+    .shell.shell-wide{ max-width:1280px; padding-inline:32px; }
+    .ind-mob{ display:none; }
+    .ind-pc{ display:flex; flex-direction:column; gap:20px; }
+    .ind-filtros{ grid-template-columns:repeat(2,minmax(0,240px)); }
+  }
   .cr-slot{ display:flex; flex-direction:column; gap:12px; padding:16px; }
   .cr-go{ min-height:56px; font-size:16px; font-weight:800; }
   .cr-go:disabled{ opacity:.45; cursor:default; }
@@ -1613,7 +1640,7 @@ function openMailto(url){
     return h;
   }
 
-  function viewCronPeriodo(per, uni, sup){
+  function cronDiaHtml(per, uni){
     var docs = cronDocs(uni), hoje = todayStr(), html = "";
     // programado do dia
     var dia = state.indDia || (hoje<per.inicio ? per.inicio : (hoje>per.fim ? per.fim : hoje));
@@ -1631,7 +1658,7 @@ function openMailto(url){
         '<p class="muted" style="font-size:13px;">Meta: '+IND_META+'% · conta a OS aberta na frota, em qualquer turno</p></div>';
     }
     html += '<div class="card stack"><div class="row-between"><h3>Programado do dia</h3>'+
-      '<input type="date" id="ind-dia" value="'+escapeHtml(dia)+'" min="'+escapeHtml(per.inicio)+'" max="'+escapeHtml(per.fim)+'" style="max-width:150px;"></div>'+
+      '<input type="date" class="ind-dia-inp" value="'+escapeHtml(dia)+'" min="'+escapeHtml(per.inicio)+'" max="'+escapeHtml(per.fim)+'" style="max-width:150px;"></div>'+
       '<p class="muted" style="font-size:13px;">'+diaSemana(dia)+', '+fmtDia(dia)+(dia>hoje?' · ainda por vir':'')+'</p>'+
       '<div class="cr-grid"><span></span><span class="ind-th">TURNO A</span><span class="ind-th">TURNO B</span><span class="ind-th">TURNO C</span>'+
       grid.map(function(l){
@@ -1643,6 +1670,10 @@ function openMailto(url){
         }).join("");
       }).join("")+'</div>'+
       '<div class="ind-nota">O turno é só pra cada mecânico saber o que é dele. A aderência usa o <b>dia</b>: abriu OS naquela frota no dia programado, está feito.</div></div>';
+    return html;
+  }
+  function cronPeriodoHtml(per, uni){
+    var docs = cronDocs(uni), hoje = todayStr(), html = "";
     var calc = cronCalc(docs, uni);
     if(!calc.prog){
       html += '<div class="card stack"><h3>Aderência ao programado</h3><p class="muted">O cronograma começa em <b>'+fmtDia(per.inicio)+'</b>. A aderência aparece a partir desse dia.</p></div>';
@@ -1661,6 +1692,36 @@ function openMailto(url){
         (abaixo ? '<div class="banner banner-warn">⚠️ '+abaixo+' frente'+(abaixo>1?'s':'')+' abaixo da meta de '+IND_META+'%</div>' : '')+'</div>';
     }
     return html;
+  }
+  function viewCronPeriodo(per, uni, sup){ return cronDiaHtml(per, uni) + cronPeriodoHtml(per, uni); }
+
+  function indSeries(per, uni, realPorFrente){
+    var out = [], prog = 0, real = 0;
+    if(per.tipo==="cron"){
+      var c = cronCalc(cronDocs(uni), uni);
+      Object.keys(c.porFrente).sort(function(a,b){ return Number(a)-Number(b); }).forEach(function(f){ var q = c.porFrente[f]; out.push({ f:f, prog:q.prog, real:q.real }); });
+      prog = c.prog; real = c.real;
+    } else if(per.tipo==="prog"){
+      (per.prog.itens||[]).forEach(function(it){ var r = realPorFrente[it.frente]||0, pg = Number(it.programado)||0; out.push({ f:it.frente, prog:pg, real:r }); prog += pg; real += Math.min(r, pg); });
+    } else {
+      var fr = FRENTES_LIST.slice(); Object.keys(realPorFrente).forEach(function(f){ if(fr.indexOf(f)<0) fr.push(f); });
+      fr.forEach(function(f){ out.push({ f:f, prog:0, real:realPorFrente[f]||0 }); });
+    }
+    return { itens:out, prog:prog, real:real };
+  }
+  function indChartPC(ser){
+    var max = Math.max.apply(null, ser.itens.map(function(x){ return Math.max(x.prog, x.real); }).concat([1]));
+    var H = 190;
+    var cols = ser.itens.map(function(x){
+      var pct = x.prog ? Math.round(x.real/x.prog*100) : null, low = pct!=null && pct<IND_META;
+      return '<div class="ch-col"><div class="ch-bars">'+
+        (x.prog ? '<div class="ch-bar ch-p" style="height:'+Math.max(4,Math.round(x.prog/max*H))+'px;"><span>'+x.prog+'</span></div>' : '')+
+        '<div class="ch-bar ch-r'+(low?' low':'')+'" style="height:'+Math.max(x.real?4:0,Math.round(x.real/max*H))+'px;"><span>'+x.real+'</span></div></div>'+
+        '<b>F'+escapeHtml(x.f)+'</b>'+(pct!=null?'<small class="'+(low?'low':'')+'">'+pct+'%</small>':'<small>&nbsp;</small>')+'</div>';
+    }).join("");
+    return '<div class="card stack"><div class="row-between"><h3>'+(ser.prog?'Checklists por frente':'Checklists feitos por frente')+'</h3>'+
+      '<span class="ch-leg">'+(ser.prog?'<i class="ch-p"></i>Programado ':'')+'<i class="ch-r"></i>Realizado'+(ser.prog?' <i class="ch-r low"></i>Abaixo da meta':'')+'</span></div>'+
+      '<div class="ch-wrap">'+cols+'</div></div>';
   }
 
   function indPeriodo(){
@@ -1722,6 +1783,7 @@ function openMailto(url){
     '</div>';
 
     // programado x realizado
+    html += '<div class="ind-mob stack">';
     var realPorFrente = {};
     var realTotal = 0;
     base.forEach(function(o){
@@ -1766,6 +1828,7 @@ function openMailto(url){
     }
 
     // tempos
+    var tfHtml = "";
     var t = indTempos(base);
     var lw = (t.lider!=null && t.mec!=null && (t.lider+t.mec)>0) ? Math.round(t.lider/(t.lider+t.mec)*100) : 50;
     html += '<h2 style="margin-top:6px;">Tempo da OS · média em dias</h2>';
@@ -1786,7 +1849,7 @@ function openMailto(url){
       .filter(function(x){ return x.t.lider!=null || x.t.mec!=null || x.t.total!=null; });
     if(linhas.length){
       var mx = Math.max.apply(null, linhas.map(function(x){ return (x.t.lider||0)+(x.t.mec||0); }).concat([0.1]));
-      html += '<div class="card stack"><h3>Tempo médio por frente · dias</h3><div class="ind-scroll"><div class="ind-tab">'+
+      tfHtml = '<div class="card stack"><h3>Tempo médio por frente · dias</h3><div class="ind-scroll"><div class="ind-tab">'+
         '<div class="ind-tr ind-th"><span>Frente</span><span>Etapas</span><span>Líder</span><span>Mecân.</span><span>Total</span></div>'+
         linhas.map(function(x){
           var l = x.t.lider||0, m = x.t.mec||0, w = Math.round((l+m)/mx*100);
@@ -1795,6 +1858,7 @@ function openMailto(url){
             '<span>'+fmtDias(x.t.lider)+'</span><span>'+fmtDias(x.t.mec)+'</span><b>'+fmtDias(x.t.total)+'</b></div>';
         }).join("")+
       '</div></div></div>';
+      html += tfHtml;
     }
 
     // OS abertas (todas as abertas da unidade, sem filtro de período)
@@ -1818,6 +1882,35 @@ function openMailto(url){
         }).join("")+
       '</div>';
     }
+    html += '</div>'; // fim .ind-mob
+
+    // ---- versão para tela grande (computador) ----
+    var ser = indSeries(per, uni, realPorFrente);
+    var adP = ser.prog ? Math.round(ser.real/ser.prog*100) : null;
+    var pcH = '<div class="ind-pc">';
+    pcH += '<div class="ind-kpis">'+
+      '<div class="card ind-kpi"><div class="ind-kl">Aderência ao programado</div>'+
+        '<div class="ind-num">'+(adP==null?'—':adP+'%')+'</div>'+
+        '<div class="ind-trk ind-trk-lg"><div class="ind-fill'+((adP!=null&&adP<IND_META)?' low':'')+'" style="width:'+Math.min(100,adP||0)+'%"></div></div>'+
+        '<div class="ind-ks">'+(adP==null?'sem programação no período':ser.real+' de '+ser.prog+' · meta '+IND_META+'%')+'</div></div>'+
+      '<div class="card ind-kpi"><div class="ind-kl"><i class="ch-r"></i>Líder libera a peça</div><div class="ind-num">'+fmtDias(t.lider)+'<small> dias</small></div><div class="ind-ks">da abertura da OS até a peça separada</div></div>'+
+      '<div class="card ind-kpi"><div class="ind-kl"><i class="ch-m"></i>Mecânico executa</div><div class="ind-num">'+fmtDias(t.mec)+'<small> dias</small></div><div class="ind-ks">da peça separada até a OS concluída</div></div>'+
+      '<div class="card ind-kpi"><div class="ind-kl">Solicitação até execução</div><div class="ind-num">'+fmtDias(t.total)+'<small> dias</small></div><div class="ind-ks">'+abertas.length+' OS abertas · <b class="low">'+velhas+' há mais de 7 dias</b></div></div>'+
+    '</div>';
+    pcH += '<div class="ind-two">'+indChartPC(ser)+(tfHtml || '<div class="card stack"><h3>Tempo médio por frente · dias</h3><p class="muted">Ainda não há OS concluídas com tempo para mostrar.</p></div>')+'</div>';
+    pcH += '<div class="card stack"><div class="row-between"><h3>OS abertas há mais tempo</h3><button class="ind-link" data-action="nav-goto" data-route="consulta">Ver todas as '+abertas.length+'</button></div>'+
+      (abertas.length ? '<div class="ind-ostab"><div class="ind-osr ind-osh"><span>FROTA · OS</span><span>FRENTE</span><span>ETAPA ATUAL</span><span>ABERTA EM</span><span style="text-align:right;">DIAS</span></div>'+
+        abertas.slice(0,8).map(function(x){
+          var o = x.o, tmpl = CHECKLIST_TEMPLATES[o.frotaTipo], dd = o.createdAt ? new Date(o.createdAt) : null;
+          return '<button type="button" class="ind-osr" data-action="open-consulta-os" data-id="'+escapeHtml(o.id)+'">'+
+            '<span><b>'+escapeHtml((tmpl?tmpl.label:"Frota")+' '+(o.frotaNumero||""))+'</b><br><small class="muted">'+escapeHtml(o.osCode||"")+'</small></span>'+
+            '<span>'+escapeHtml(o.frente||"—")+'</span><span>'+escapeHtml((etapa[o.status]||o.status||"").replace(/^./,function(c){ return c.toUpperCase(); }))+'</span>'+
+            '<span>'+(dd&&!isNaN(dd)?pad2(dd.getDate())+'/'+pad2(dd.getMonth()+1):'—')+'</span>'+
+            '<span style="text-align:right;"><span class="ind-dias">'+Math.floor(x.d)+' dia'+(Math.floor(x.d)===1?'':'s')+'</span></span></button>';
+        }).join("")+'</div>' : '<p class="muted">Nenhuma OS aberta.</p>')+'</div>';
+    if(per.tipo==="cron") pcH += cronDiaHtml(per, uni);
+    pcH += '</div>';
+    html += pcH;
     if(sup){
       html += '<div class="cr-sep"></div>'+viewAtualizarDados(true);
     }
@@ -2010,7 +2103,7 @@ function openMailto(url){
     html += renderSidenav();
     html += '<div class="content-col">';
     html += renderTopbar();
-    html += '<main><div class="shell">';
+    html += '<main><div class="shell'+((state.route==="indicadores"||state.route==="ind-dados")?' shell-wide':'')+'">';
     html += renderError();
     switch(state.route){
       case "gate": html += viewGate(); break;
@@ -2923,8 +3016,7 @@ function openMailto(url){
       });
       var mf = document.getElementById("mec-file");
       if(mf){ mf.addEventListener("change", function(){ var f = mf.files && mf.files[0]; mf.value = ""; handleMecFile(f); }); }
-      var idia = document.getElementById("ind-dia");
-      if(idia){ idia.addEventListener("change", function(){ state.indDia = idia.value; render(); }); }
+      app.querySelectorAll(".ind-dia-inp").forEach(function(idia){ idia.addEventListener("change", function(){ state.indDia = idia.value; render(); }); });
       var isel = document.getElementById("ind-sel");
       if(isel){ isel.addEventListener("change", function(){ state.indSel = isel.value; render(); }); }
       var iuni = document.getElementById("ind-uni");
