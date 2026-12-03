@@ -637,6 +637,18 @@
   .cr-fut{ background:#EDE9E2; color:var(--text); } .cr-vazio{ background:#EDE9E2; color:var(--text-muted); }
   .ind-flink{ display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; padding:14px 18px; text-align:left; font:inherit; color:inherit; cursor:pointer; }
   .ind-flink-go{ font-size:26px; font-weight:700; color:var(--md-amber); }
+  .pill-btn{ height:38px; padding:0 16px; border-radius:999px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; background:var(--surface); color:var(--text); border:1px solid var(--border); box-shadow:0 8px 18px -6px rgba(60,40,20,.22), 0 1px 0 #fff inset; }
+  .pill-btn.on{ background:var(--md-amber); color:#2B1D00; border:0; font-weight:700; box-shadow:0 8px 16px -6px rgba(110,70,0,.4); }
+  .field-sel{ height:40px; border-radius:12px; padding:0 12px; font:inherit; font-size:13px; color:var(--text); background:#EDE9E2; border:1px solid #D3CDC2; box-shadow:inset 0 2px 4px rgba(60,40,20,.12); outline:0; }
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .ind-head, .fa-head{ display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px; }
+  .ind-fpc{ display:none; flex-wrap:wrap; gap:10px; align-items:center; }
+  .ind-h1{ font-size:24px; font-weight:800; letter-spacing:-.03em; margin:2px 0 0; }
+  .fa-h1{ font-size:26px; font-weight:800; letter-spacing:-.03em; margin:2px 0 0; }
+  .fa-pills{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .fa-plab{ font-size:12px; font-weight:700; letter-spacing:.1em; color:var(--text-muted); margin-right:6px; }
+  .fa-nota{ font-size:12px; color:var(--text-muted); }
+  @media (min-width:860px){ .ind-fpc{ display:flex; } .ind-fmob{ display:none !important; } .ind-h1{ font-size:30px; } .fa-h1{ font-size:32px; } }
   .fa-kpis{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
   .fa-kpi{ padding:18px; display:flex; flex-direction:column; gap:6px; }
   .fa-kl{ font-size:12px; font-weight:700; letter-spacing:.1em; color:var(--text-muted); }
@@ -1854,19 +1866,14 @@ function openMailto(url){
   function viewFaltas(){
     var hoje = todayStr(), uni = faltaUni(), sup = state.role!=="lider";
     var html = '<div class="stack ind">';
-    html += '<button class="back-link" data-action="nav-goto" data-route="indicadores">← Voltar aos indicadores</button>';
-    html += '<div><p class="eyebrow">Indicadores · Cronograma</p><h1>Faltas acumuladas por mecânico</h1>'+
-      '<p class="muted" style="margin-top:4px;">Máquinas programadas no cronograma que ficaram sem OS aberta no dia</p></div>';
-    if(!state.cron.length){
-      return html + '<div class="empty-state"><div class="icon">🗓️</div>O supervisor ainda não subiu o cronograma.</div></div>';
-    }
-    if(sup){
-      html += '<div class="segmented gestor-seg">'+[""].concat(UNIDADES).map(function(u){
-        return '<button type="button" data-action="fal-uni" data-val="'+escapeHtml(u)+'" class="'+(uni===u?"active":"")+'">'+(u?escapeHtml(u):"Todas")+'</button>';
-      }).join("")+'</div>';
-    }
-    html += '<div class="segmented gestor-seg">'+[["7","7 dias"],["15","15 dias"],["todo","Cronograma todo"]].map(function(x){
-      return '<button type="button" data-action="fal-per" data-val="'+x[0]+'" class="'+(state.falPer===x[0]?"active":"")+'">'+x[1]+'</button>';
+    var pillU = sup ? [""].concat(UNIDADES).map(function(u){
+      return '<button type="button" data-action="fal-uni" data-val="'+escapeHtml(u)+'" class="pill-btn'+(uni===u?" on":"")+'">'+(u?escapeHtml(u):"Todas")+'</button>';
+    }).join("") : "";
+    html += '<div class="fa-head"><div><p class="eyebrow">Indicadores · Cronograma</p><h1 class="fa-h1">Faltas acumuladas por mecânico</h1>'+
+      '<p class="muted" style="margin-top:4px;">Máquinas programadas no cronograma que ficaram sem OS aberta no dia</p></div>'+
+      (pillU?'<div class="fa-pills">'+pillU+'</div>':'')+'</div>';
+    html += '<div class="fa-pills"><span class="fa-plab">PERÍODO</span>'+[["7","7 dias"],["15","15 dias"],["todo","Cronograma todo"]].map(function(x){
+      return '<button type="button" data-action="fal-per" data-val="'+x[0]+'" class="pill-btn'+(state.falPer===x[0]?" on":"")+'">'+x[1]+'</button>';
     }).join("")+'</div>';
     var F = faltaCalc(uni, state.falPer);
     if(!F.prog){
@@ -1877,7 +1884,7 @@ function openMailto(url){
     html += '<div class="fa-kpis">'+
       '<div class="card fa-kpi"><div class="fa-kl">MÁQUINAS PROGRAMADAS</div><div class="fa-kn">'+F.prog+'</div><div class="fa-ks">de '+fmtDia(F.dias[0])+' a '+fmtDia(F.dias[F.dias.length-1])+', soma das frentes</div></div>'+
       '<div class="card fa-kpi"><div class="fa-kl">NÃO FEITAS NO PERÍODO</div><div class="fa-kn">'+F.falta+'</div><div class="fa-ks">programadas sem OS aberta no dia</div></div>'+
-      '<div class="card fa-kpi"><div class="fa-kl">ADERÊNCIA ACUMULADA</div><div class="fa-kn">'+ader+'%</div><div class="ind-trk ind-trk-lg"><div class="ind-fill'+(low?' low':'')+'" style="width:'+Math.min(100,ader)+'%"></div></div><div class="fa-ks">meta '+IND_META+'%</div></div>'+
+      '<div class="card fa-kpi"><div class="fa-kl">ADERÊNCIA ACUMULADA</div><div class="fa-kn">'+ader+'%</div><div class="ind-trk ind-trk-lg"><div class="ind-fill" style="width:'+Math.min(100,ader)+'%"></div></div><div class="fa-ks">meta '+IND_META+'%</div></div>'+
       '<div class="card fa-kpi"><div class="fa-kl">MECÂNICOS COM FALTA</div><div class="fa-kn">'+F.mecs.length+' de '+F.nMec+'</div><div class="fa-ks">'+(F.nMec-F.mecs.length)+' fecharam todas as máquinas</div></div>'+
     '</div>';
     if(!F.mecs.length){
@@ -1905,7 +1912,7 @@ function openMailto(url){
         '<div class="fa-hr fa-hf" style="grid-template-columns:'+cols+';"><span style="text-align:left;">Total do dia</span>'+tot.map(function(x){ return '<span>'+x+'</span>'; }).join("")+'<span class="fa-tot">'+F.mecs.reduce(function(s,m){ return s+m.tot; },0)+'</span></div>'+
         '</div></div></div>';
     }
-    html += '<div class="ind-nota">A falta é do mecânico da frente e do turno programado: se a frota do cronograma não tem OS aberta no dia, conta como não feita para quem está naquele turno. O dia de hoje conta até agora.'+(F.sem?' '+F.sem+' máquina'+(F.sem>1?'s':'')+' sem mecânico na lista de frente e turno (não aparecem nos mecânicos).':'')+'</div>';
+    html += '<div class="fa-nota">A falta é do mecânico da frente e do turno programado: se a frota do cronograma não tem OS aberta no dia, conta como não feita para quem está naquele turno. O dia de hoje conta até agora.'+(F.sem?' '+F.sem+' máquina'+(F.sem>1?'s':'')+' sem mecânico na lista de frente e turno (não aparecem nos mecânicos).':'')+'</div>';
     html += '</div>';
     return html;
   }
@@ -1982,11 +1989,17 @@ function openMailto(url){
     var base = indBase(per);
     var sup = state.role==="supervisor";
     var html = '<div class="stack ind">';
-    html += '<div><p class="eyebrow">Indicadores</p><h1>'+(per.tipo==="cron"?'Programado do dia':'Programado x realizado')+'</h1>'+
-      '<p class="muted" style="margin-top:4px;">'+escapeHtml(per.label)+(uni?' · '+escapeHtml(uni):'')+'</p></div>';
+    var chipsPer = [["auto","Programação atual"],["30d","Últimos 30 dias"],["tudo","Todo o histórico"]];
+    var selAtual = state.indSel || "auto";
+    html += '<div class="ind-head"><div><p class="eyebrow">Indicadores</p><h1 class="ind-h1">Programado x realizado · tempo da OS</h1>'+
+      '<p class="muted" style="margin-top:4px;">'+escapeHtml(per.label)+(uni?' · '+escapeHtml(uni):'')+'</p></div>'+
+      '<div class="ind-fpc">'+chipsPer.map(function(x){ return '<button type="button" class="pill-btn'+(selAtual===x[0]?" on":"")+'" data-action="ind-sel" data-val="'+x[0]+'">'+x[1]+'</button>'; }).join("")+
+        (sup && !(per.prog && per.prog.unidade) ? '<label><span class="sr-only">Unidade</span><select class="field-sel" id="ind-uni2"><option value="">Todas as unidades</option>'+UNIDADES.map(function(u){ return '<option'+(state.indUni===u?" selected":"")+'>'+escapeHtml(u)+'</option>'; }).join("")+'</select></label>' : '')+
+        (state.cron.length ? '<button type="button" class="pill-btn" data-action="nav-goto" data-route="faltas">Faltas por mecânico ›</button>' : '')+
+      '</div></div>';
 
     // filtros
-    html += '<div class="ind-filtros">'+
+    html += '<div class="ind-filtros ind-fmob">'+
       '<label class="ind-f"><span class="field-label">Período</span><select id="ind-sel">'+
         '<option value="auto"'+(state.indSel==="auto"?" selected":"")+'>Programação atual</option>'+
         state.prog.map(function(pg){ return '<option value="'+escapeHtml(pg.id)+'"'+(state.indSel===pg.id?" selected":"")+'>Programação '+escapeHtml(progLabel(pg))+'</option>'; }).join("")+
@@ -1997,7 +2010,7 @@ function openMailto(url){
         UNIDADES.map(function(u){ return '<option'+(state.indUni===u?" selected":"")+'>'+escapeHtml(u)+'</option>'; }).join("")+'</select></label>' : '')+
     '</div>';
 
-    if(state.cron.length) html += '<button type="button" class="card ind-flink" data-action="nav-goto" data-route="faltas"><span><b>Faltas por mecânico</b><br><span class="muted" style="font-size:12px;">quem deixou de fazer, dia a dia</span></span><span class="ind-flink-go">›</span></button>';
+    if(state.cron.length) html += '<button type="button" class="card ind-flink ind-fmob" data-action="nav-goto" data-route="faltas"><span><b>Faltas por mecânico</b><br><span class="muted" style="font-size:12px;">quem deixou de fazer, dia a dia</span></span><span class="ind-flink-go">›</span></button>';
 
     // programado x realizado
     html += '<div class="ind-mob stack">';
@@ -3254,6 +3267,8 @@ function openMailto(url){
       app.querySelectorAll(".ind-dia-inp").forEach(function(idia){ idia.addEventListener("change", function(){ state.indDia = idia.value; render(); }); });
       var isel = document.getElementById("ind-sel");
       if(isel){ isel.addEventListener("change", function(){ state.indSel = isel.value; render(); }); }
+      var iuni2 = document.getElementById("ind-uni2");
+      if(iuni2){ iuni2.addEventListener("change", function(){ state.indUni = iuni2.value; render(); }); }
       var iuni = document.getElementById("ind-uni");
       if(iuni){ iuni.addEventListener("change", function(){ state.indUni = iuni.value; render(); }); }
       ["pd-ini","pd-fim","pd-uni"].forEach(function(idv){
@@ -3501,6 +3516,7 @@ function openMailto(url){
 
     if(action==="ind-confirm"){ confirmProg(); return; }
     if(action==="ind-cron-save"){ saveCron(); return; }
+    if(action==="ind-sel"){ state.indSel = t.getAttribute("data-val")||"auto"; render(); return; }
     if(action==="fal-uni"){ state.falUni = t.getAttribute("data-val")||""; render(); return; }
     if(action==="fal-per"){ state.falPer = t.getAttribute("data-val")||"7"; render(); return; }
     if(action==="cron-uni"){ state.cronUni = t.getAttribute("data-val")||""; render(); return; }
