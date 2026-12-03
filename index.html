@@ -635,6 +635,30 @@
   .cr-cel small{ font-size:10.5px; font-weight:600; }
   .cr-ok{ background:#E3F1EA; color:#1D5A44; } .cr-falta{ background:#FCEBC5; color:#5C3F00; border:1px solid var(--md-amber); }
   .cr-fut{ background:#EDE9E2; color:var(--text); } .cr-vazio{ background:#EDE9E2; color:var(--text-muted); }
+  .ind-flink{ display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; padding:14px 18px; text-align:left; font:inherit; color:inherit; cursor:pointer; }
+  .ind-flink-go{ font-size:26px; font-weight:700; color:var(--md-amber); }
+  .fa-kpis{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+  .fa-kpi{ padding:18px; display:flex; flex-direction:column; gap:6px; }
+  .fa-kl{ font-size:12px; font-weight:700; letter-spacing:.1em; color:var(--text-muted); }
+  .fa-kn{ font-size:40px; font-weight:800; letter-spacing:-.03em; line-height:1.05; }
+  .fa-ks{ font-size:12px; color:var(--text-muted); }
+  .fa-two{ display:flex; flex-wrap:wrap; gap:16px; align-items:flex-start; }
+  .fa-sv{ overflow-x:auto; } .fa-sv svg{ min-width:640px; }
+  .fa-chart{ flex:2 1 560px; min-width:0; } .fa-rank{ flex:1 1 320px; min-width:0; }
+  .fa-leg{ display:flex; flex-wrap:wrap; gap:14px; font-size:12px; }
+  .fa-leg span{ display:inline-flex; align-items:center; gap:6px; } .fa-leg i{ display:inline-block; width:18px; height:0; }
+  .fa-rk{ display:grid; grid-template-columns:minmax(0,1fr) 40px; gap:10px; align-items:center; }
+  .fa-rk-t{ display:flex; justify-content:space-between; gap:8px; font-size:13px; margin-bottom:6px; }
+  .fa-rk-n{ font-size:20px; font-weight:800; text-align:right; }
+  .fa-scroll{ overflow-x:auto; } .fa-heat{ display:flex; flex-direction:column; gap:8px; min-width:640px; }
+  .fa-hr{ display:grid; gap:6px; align-items:center; }
+  .fa-hr b{ display:block; font-size:13px; } .fa-hr small{ display:block; font-size:11px; color:var(--text-muted); }
+  .fa-hh{ font-size:11px; font-weight:700; letter-spacing:.08em; color:var(--text-muted); text-align:center; } .fa-hh em{ font-style:normal; font-weight:500; letter-spacing:0; }
+  .fa-hf{ border-top:1px solid var(--border); padding-top:10px; font-size:13px; font-weight:700; text-align:center; }
+  .fa-c{ height:40px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; }
+  .fa-c0{ border:1px dashed #D3CDC2; color:#8A847A; } .fa-c1{ background:#FCE9B8; color:#26221D; } .fa-c2{ background:#F2B84B; color:#26221D; } .fa-c3{ background:#A8550A; color:#fff; }
+  .fa-tot{ font-size:18px; font-weight:800; text-align:center; }
+  @media (max-width:700px){ .fa-kpis{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } .fa-kn{ font-size:32px; } }
   .ind-chips{ display:flex; flex-wrap:wrap; gap:6px; }
   .ind-draft{ border:2px solid var(--md-amber); }
   @media (min-width:900px){ .ind-num{ font-size:44px; } }
@@ -1109,7 +1133,7 @@ function openMailto(url){
     sigStrokes: [],
     sigHasStroke: false, recvOk: false,
     prog: [], progErr: null, progDraft: null, progBusy: false,
-    indSel: "auto", indUni: "", indDia: "", cronDia: "", cronUni: null, cron: [], mecLista: null, cronDraft: {}, cronBusy: false, cronMsg: ""
+    indSel: "auto", indUni: "", indDia: "", falUni: "", falPer: "7", cronDia: "", cronUni: null, cron: [], mecLista: null, cronDraft: {}, cronBusy: false, cronMsg: ""
   };
 
   var FRENTES_LIST = ["11", "12", "13", "14", "21", "22", "23", "24", "25"];
@@ -1207,7 +1231,7 @@ function openMailto(url){
         state.mecLista = ml && ml.lista && ml.lista.length ? ml : null;
         state.prog = todos.filter(function(x){ return x.tipo!=="cronograma" && x.tipo!=="mecanicos"; });
         state.progErr = null;
-        if(state.route==="indicadores"||state.route==="ind-dados"||state.route==="cronograma"){ render(); }
+        if(state.route==="indicadores"||state.route==="ind-dados"||state.route==="cronograma"||state.route==="faltas"){ render(); }
       }, function(err){ state.progErr = err && err.code; });
     }catch(e){}
   }
@@ -1753,6 +1777,139 @@ function openMailto(url){
   }
   function viewCronPeriodo(per, uni, sup){ return cronDiaHtml(per, uni) + cronPeriodoHtml(per, uni); }
 
+
+  /* ---------------------------------------------------------------
+   * Faltas acumuladas por mecânico (cronograma x OS abertas)
+   * Falta = frota programada na frente/turno do mecânico sem OS aberta naquele dia.
+   * ------------------------------------------------------------- */
+  var FAL_CORES = ["#B45309","#1D4ED8","#0F766E","#7C3AED","#BE185D","#475569"];
+  function faltaUni(){
+    if(state.role==="lider" && state.liderCad) return state.liderCad.unidade;
+    return state.falUni || "";
+  }
+  function nomeCurto(n){
+    var p = String(n||"").trim().split(/\s+/).filter(Boolean); if(!p.length) return "—";
+    var cap = function(w){ return w.charAt(0).toUpperCase()+w.slice(1).toLowerCase(); };
+    return p.length>1 ? cap(p[0])+" "+cap(p[p.length-1]) : cap(p[0]);
+  }
+  function faltaCalc(uni, per){
+    var hoje = todayStr(), docs = cronDocs(uni), idx = cronRealIndex(uni);
+    var frUni = {};
+    state.cron.forEach(function(c){ Object.keys(c.dias||{}).forEach(function(d){ Object.keys(c.dias[d]).forEach(function(f){ frUni[f] = c.unidade; }); }); });
+    var setD = {};
+    docs.forEach(function(c){ Object.keys(c.dias||{}).forEach(function(d){ if(d<=hoje) setD[d] = 1; }); });
+    var dias = Object.keys(setD).sort();
+    var n = per==="15" ? 15 : (per==="todo" ? 9999 : 7);
+    if(dias.length>n) dias = dias.slice(dias.length-n);
+    var di = {}; dias.forEach(function(d,i){ di[d] = i; });
+    var mecs = mecanicosAtuais(), porMec = {}, prog = 0, falta = 0, sem = 0;
+    docs.forEach(function(c){
+      Object.keys(c.dias||{}).forEach(function(d){
+        if(!(d in di)) return;
+        var fr = c.dias[d];
+        Object.keys(fr).forEach(function(f){
+          (fr[f]||[]).forEach(function(fro, ti){
+            if(!fro) return;
+            prog++;
+            if(idx[d+"|"+normFrota(fro)]) return;
+            falta++;
+            var resp = mecs.filter(function(m){ return String(parseInt(m.frente,10))===String(f) && String(m.turno).toUpperCase()==="ABC".charAt(ti); });
+            if(!resp.length){ sem++; return; }
+            resp.forEach(function(m){
+              var k = m.cracha || m.nome;
+              var o = porMec[k] || (porMec[k] = { nome:m.nome, frente:String(parseInt(m.frente,10)), turno:String(m.turno).toUpperCase(), v:dias.map(function(){ return 0; }), tot:0 });
+              o.v[di[d]]++; o.tot++;
+            });
+          });
+        });
+      });
+    });
+    var lista = Object.keys(porMec).map(function(k){ return porMec[k]; }).sort(function(a,b){ return b.tot-a.tot || a.nome.localeCompare(b.nome); });
+    var nMec = mecs.filter(function(m){ var u = frUni[String(parseInt(m.frente,10))]; return !uni || u===uni; }).length;
+    return { dias:dias, prog:prog, falta:falta, sem:sem, mecs:lista, nMec:nMec };
+  }
+  function faltaChart(F){
+    var top = F.mecs.slice(0,6), N = F.dias.length;
+    var W = 820, X0 = 60, X1 = 650, Y0 = 270, H = 250;
+    var cums = top.map(function(m){ var c = [], t = 0; m.v.forEach(function(x){ t += x; c.push(t); }); return c; });
+    var mx = Math.max.apply(null, cums.map(function(c){ return c[c.length-1]; }).concat([4]));
+    var step = mx<=14 ? 2 : Math.ceil(mx/7/2)*2, ymax = Math.ceil(mx/step)*step;
+    function px(i){ return N>1 ? Math.round((X0+i*(X1-X0)/(N-1))*10)/10 : (X0+X1)/2; }
+    function py(v){ return Math.round((Y0-v*H/ymax)*10)/10; }
+    var o = [];
+    for(var g=0; g<=ymax; g+=step){ o.push('<line x1="50" x2="'+(X1+10)+'" y1="'+py(g)+'" y2="'+py(g)+'" stroke="var(--border)" stroke-width="1"/><text x="40" y="'+(py(g)+4)+'" text-anchor="end" font-size="11" fill="var(--text-muted)">'+g+'</text>'); }
+    var every = Math.max(1, Math.ceil(N/10));
+    F.dias.forEach(function(d,i){ if(i%every===0 || i===N-1) o.push('<text x="'+px(i)+'" y="292" text-anchor="middle" font-size="11" fill="var(--text-muted)">'+fmtDia(d).slice(0,5)+'</text>'); });
+    top.forEach(function(m,n){
+      var c = cums[n], col = FAL_CORES[n];
+      o.push('<polyline points="'+c.map(function(y,i){ return px(i)+","+py(y); }).join(" ")+'" fill="none" stroke="'+col+'" stroke-width="'+(n===0?3.5:2.5)+'"'+(n<3?'':' stroke-dasharray="6 4"')+' stroke-linejoin="round" stroke-linecap="round"/>');
+      if(N<=15) c.forEach(function(y,i){ o.push('<circle cx="'+px(i)+'" cy="'+py(y)+'" r="3.5" fill="var(--surface)" stroke="'+col+'" stroke-width="2"/>'); });
+    });
+    var ends = top.map(function(m,n){ return { n:n, y:py(cums[n][N-1]) }; }).sort(function(a,b){ return a.y-b.y; });
+    for(var i=1;i<ends.length;i++){ if(ends[i].y-ends[i-1].y<14) ends[i].y = ends[i-1].y+14; }
+    ends.forEach(function(e){ o.push('<text x="'+(px(N-1)+10)+'" y="'+(e.y+4)+'" font-size="12" font-weight="700" fill="'+FAL_CORES[e.n]+'">'+escapeHtml(nomeCurto(top[e.n].nome))+' '+top[e.n].tot+'</text>'); });
+    var alt = "Gráfico de linhas: faltas acumuladas por mecânico. "+top.map(function(m){ return nomeCurto(m.nome)+" chega a "+m.tot; }).join(", ")+".";
+    return '<svg viewBox="0 0 '+W+' 310" role="img" aria-label="'+escapeHtml(alt)+'" style="width:100%;height:auto;display:block;">'+o.join("")+'</svg>';
+  }
+  function viewFaltas(){
+    var hoje = todayStr(), uni = faltaUni(), sup = state.role!=="lider";
+    var html = '<div class="stack ind">';
+    html += '<button class="back-link" data-action="nav-goto" data-route="indicadores">← Voltar aos indicadores</button>';
+    html += '<div><p class="eyebrow">Indicadores · Cronograma</p><h1>Faltas acumuladas por mecânico</h1>'+
+      '<p class="muted" style="margin-top:4px;">Máquinas programadas no cronograma que ficaram sem OS aberta no dia</p></div>';
+    if(!state.cron.length){
+      return html + '<div class="empty-state"><div class="icon">🗓️</div>O supervisor ainda não subiu o cronograma.</div></div>';
+    }
+    if(sup){
+      html += '<div class="segmented gestor-seg">'+[""].concat(UNIDADES).map(function(u){
+        return '<button type="button" data-action="fal-uni" data-val="'+escapeHtml(u)+'" class="'+(uni===u?"active":"")+'">'+(u?escapeHtml(u):"Todas")+'</button>';
+      }).join("")+'</div>';
+    }
+    html += '<div class="segmented gestor-seg">'+[["7","7 dias"],["15","15 dias"],["todo","Cronograma todo"]].map(function(x){
+      return '<button type="button" data-action="fal-per" data-val="'+x[0]+'" class="'+(state.falPer===x[0]?"active":"")+'">'+x[1]+'</button>';
+    }).join("")+'</div>';
+    var F = faltaCalc(uni, state.falPer);
+    if(!F.prog){
+      var rg = cronRange(cronDocs(uni).length?cronDocs(uni):state.cron);
+      return html + '<div class="card stack"><h3>Faltas acumuladas</h3><p class="muted">O cronograma começa em <b>'+fmtDia(rg.inicio)+'</b>. As faltas aparecem a partir desse dia.</p></div></div>';
+    }
+    var ader = Math.round((F.prog-F.falta)/F.prog*100), low = ader<IND_META;
+    html += '<div class="fa-kpis">'+
+      '<div class="card fa-kpi"><div class="fa-kl">MÁQUINAS PROGRAMADAS</div><div class="fa-kn">'+F.prog+'</div><div class="fa-ks">de '+fmtDia(F.dias[0])+' a '+fmtDia(F.dias[F.dias.length-1])+', soma das frentes</div></div>'+
+      '<div class="card fa-kpi"><div class="fa-kl">NÃO FEITAS NO PERÍODO</div><div class="fa-kn">'+F.falta+'</div><div class="fa-ks">programadas sem OS aberta no dia</div></div>'+
+      '<div class="card fa-kpi"><div class="fa-kl">ADERÊNCIA ACUMULADA</div><div class="fa-kn">'+ader+'%</div><div class="ind-trk ind-trk-lg"><div class="ind-fill'+(low?' low':'')+'" style="width:'+Math.min(100,ader)+'%"></div></div><div class="fa-ks">meta '+IND_META+'%</div></div>'+
+      '<div class="card fa-kpi"><div class="fa-kl">MECÂNICOS COM FALTA</div><div class="fa-kn">'+F.mecs.length+' de '+F.nMec+'</div><div class="fa-ks">'+(F.nMec-F.mecs.length)+' fecharam todas as máquinas</div></div>'+
+    '</div>';
+    if(!F.mecs.length){
+      html += '<div class="card stack"><h3>Nenhuma falta no período</h3><p class="muted">Todas as máquinas programadas até hoje têm OS aberta no dia.'+(F.sem?' ('+F.sem+' sem mecânico na lista.)':'')+'</p></div>';
+    } else {
+      var mxT = F.mecs[0].tot;
+      html += '<div class="fa-two">'+
+        '<div class="card stack fa-chart"><div><h3>Máquinas não feitas, acumulado por dia</h3><p class="muted" style="font-size:12px;">cada linha soma, dia após dia, as máquinas da frente e turno do mecânico sem OS</p></div>'+
+        '<div class="fa-leg">'+F.mecs.slice(0,6).map(function(m,i){ return '<span><i style="border-top:3px '+(i<3?'solid':'dashed')+' '+FAL_CORES[i]+'"></i>'+escapeHtml(nomeCurto(m.nome))+'</span>'; }).join("")+'</div>'+
+        '<div class="fa-sv">'+faltaChart(F)+'</div></div>'+
+        '<div class="card stack fa-rank"><div><h3>Quem mais deixou de fazer</h3><p class="muted" style="font-size:12px;">máquinas não feitas no período</p></div>'+
+        F.mecs.slice(0,10).map(function(m,i){
+          return '<div class="fa-rk"><div><div class="fa-rk-t"><b title="'+escapeHtml(m.nome)+'">'+escapeHtml(nomeCurto(m.nome))+'</b><span class="muted">Frente '+escapeHtml(m.frente)+' · Turno '+escapeHtml(m.turno)+'</span></div>'+
+            '<div class="ind-trk"><div class="ind-fill" style="width:'+Math.round(m.tot/mxT*100)+'%;background:'+(FAL_CORES[i]||"#9A948A")+';"></div></div></div><div class="fa-rk-n">'+m.tot+'</div></div>';
+        }).join("")+'</div></div>';
+      var N = F.dias.length, cols = 'minmax(150px,1.6fr) repeat('+N+',minmax(44px,1fr)) 64px';
+      var tot = F.dias.map(function(d,i){ return F.mecs.reduce(function(s,m){ return s+m.v[i]; },0); });
+      html += '<div class="card stack"><div><h3>Dia a dia: quantas máquinas cada mecânico não fez</h3><p class="muted" style="font-size:12px;">· = fez tudo do dia · número = máquinas programadas sem OS · quanto mais escuro, mais faltas</p></div>'+
+        '<div class="fa-scroll"><div class="fa-heat">'+
+        '<div class="fa-hr fa-hh" style="grid-template-columns:'+cols+';"><span style="text-align:left;">MECÂNICO</span>'+F.dias.map(function(d){ return '<span>'+fmtDia(d).slice(0,5)+'<br><em>'+diaSemana(d).slice(0,3)+'</em></span>'; }).join("")+'<span>TOTAL</span></div>'+
+        F.mecs.map(function(m){
+          return '<div class="fa-hr" style="grid-template-columns:'+cols+';"><div><b title="'+escapeHtml(m.nome)+'">'+escapeHtml(nomeCurto(m.nome))+'</b><small>Frente '+escapeHtml(m.frente)+' · Turno '+escapeHtml(m.turno)+'</small></div>'+
+            m.v.map(function(x){ return '<div class="fa-c fa-c'+Math.min(3,x)+'">'+(x?x:'·')+'</div>'; }).join("")+'<div class="fa-tot">'+m.tot+'</div></div>';
+        }).join("")+
+        '<div class="fa-hr fa-hf" style="grid-template-columns:'+cols+';"><span style="text-align:left;">Total do dia</span>'+tot.map(function(x){ return '<span>'+x+'</span>'; }).join("")+'<span class="fa-tot">'+F.mecs.reduce(function(s,m){ return s+m.tot; },0)+'</span></div>'+
+        '</div></div></div>';
+    }
+    html += '<div class="ind-nota">A falta é do mecânico da frente e do turno programado: se a frota do cronograma não tem OS aberta no dia, conta como não feita para quem está naquele turno. O dia de hoje conta até agora.'+(F.sem?' '+F.sem+' máquina'+(F.sem>1?'s':'')+' sem mecânico na lista de frente e turno (não aparecem nos mecânicos).':'')+'</div>';
+    html += '</div>';
+    return html;
+  }
+
   function indSeries(per, uni, realPorFrente){
     var out = [], prog = 0, real = 0;
     if(per.tipo==="cron"){
@@ -1839,6 +1996,8 @@ function openMailto(url){
       (sup && !(per.prog && per.prog.unidade) ? '<label class="ind-f"><span class="field-label">Unidade</span><select id="ind-uni"><option value="">Todas as unidades</option>'+
         UNIDADES.map(function(u){ return '<option'+(state.indUni===u?" selected":"")+'>'+escapeHtml(u)+'</option>'; }).join("")+'</select></label>' : '')+
     '</div>';
+
+    if(state.cron.length) html += '<button type="button" class="card ind-flink" data-action="nav-goto" data-route="faltas"><span><b>Faltas por mecânico</b><br><span class="muted" style="font-size:12px;">quem deixou de fazer, dia a dia</span></span><span class="ind-flink-go">›</span></button>';
 
     // programado x realizado
     html += '<div class="ind-mob stack">';
@@ -2118,7 +2277,7 @@ function openMailto(url){
     if(item.route==="lider-home") return state.route==="lider-home";
     if(item.route==="consulta") return state.route==="consulta" || state.route==="consulta-detail";
     if(item.route==="cronograma") return state.route==="cronograma";
-    if(item.route==="indicadores") return state.route==="indicadores" || state.route==="ind-dados";
+    if(item.route==="indicadores") return state.route==="indicadores" || state.route==="ind-dados" || state.route==="faltas";
     return false;
   }
 
@@ -2164,7 +2323,7 @@ function openMailto(url){
     html += renderSidenav();
     html += '<div class="content-col">';
     html += renderTopbar();
-    html += '<main><div class="shell'+((state.route==="indicadores"||state.route==="ind-dados")?' shell-wide':'')+'">';
+    html += '<main><div class="shell'+((state.route==="indicadores"||state.route==="ind-dados"||state.route==="faltas")?' shell-wide':'')+'">';
     html += renderError();
     switch(state.route){
       case "gate": html += viewGate(); break;
@@ -2181,6 +2340,7 @@ function openMailto(url){
       case "consulta-detail": html += viewConsultaDetail(); break;
       case "indicadores": html += viewIndicadores(); break;
       case "ind-dados": html += viewAtualizarDados(); break;
+      case "faltas": html += viewFaltas(); break;
       default: html += "";
     }
     html += "</div></main>";
@@ -3341,6 +3501,8 @@ function openMailto(url){
 
     if(action==="ind-confirm"){ confirmProg(); return; }
     if(action==="ind-cron-save"){ saveCron(); return; }
+    if(action==="fal-uni"){ state.falUni = t.getAttribute("data-val")||""; render(); return; }
+    if(action==="fal-per"){ state.falPer = t.getAttribute("data-val")||"7"; render(); return; }
     if(action==="cron-uni"){ state.cronUni = t.getAttribute("data-val")||""; render(); return; }
     if(action==="cron-dia"){
       var dv = t.getAttribute("data-d"), rg2 = cronRange(cronDocs(cronUniAtual()).length?cronDocs(cronUniAtual()):state.cron);
