@@ -698,6 +698,8 @@
   "use strict";
 
   var NOTIFY_EMAIL = "raul_gomes@clealco.com.br";
+  /* recebem o aviso de toda OS nova, de qualquer unidade (além dos líderes/inspetores da unidade) */
+  var EMAILS_FIXOS = ["jose_xavier@clealco.com.br","guilherme_guandalim@clealco.com.br"];
 var POWER_AUTOMATE_URL = "https://default1bb4b50656164cf6aa3cea87163f01.69.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/10/workflows/c2398db1f56449b0bc4b7a4a588e2a4e/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=WGw34ePXRgZ3x6BP8xAkulNGu1EiizOkJIeCrHYxDIg";
 
   /* Configuração do projeto Firebase (apontamento-frota-clealco).
@@ -1189,6 +1191,7 @@ function openMailto(url){
       var k = String(e).trim().toLowerCase();
       if(!vistos[k]){ vistos[k] = 1; out.push(k); }
     }
+    EMAILS_FIXOS.forEach(add);
     if(!u) return out;
     (state.lideres || []).forEach(function(l){ if(l && l.unidade === u) add(l.email); });
     if(state.liderCad && state.liderCad.unidade === u) add(state.liderCad.email);
