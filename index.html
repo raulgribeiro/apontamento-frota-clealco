@@ -1514,8 +1514,12 @@ function openMailto(url){
     osList().forEach(function(o){
       if(o.gestorDeixouParar===false) return;
       if(uni && o.unidade!==uni) return;
-      var d = osDay(o), f = normFrota(o.frotaNumero); if(!d || !f) return;
-      idx[d+"|"+f] = (idx[d+"|"+f]||0)+1;
+      var d = osDay(o); if(!d) return;
+      /* o número da frota é texto livre ("60054", "CH 570 60054"): vale cada grupo de dígitos e também o conjunto inteiro */
+      var chaves = {};
+      (String(o.frotaNumero==null?"":o.frotaNumero).match(/\d+/g) || []).forEach(function(g){ var k = normFrota(g); if(k) chaves[k] = 1; });
+      var todo = normFrota(o.frotaNumero); if(todo) chaves[todo] = 1;
+      Object.keys(chaves).forEach(function(k){ idx[d+"|"+k] = (idx[d+"|"+k]||0)+1; });
     });
     return idx;
   }
