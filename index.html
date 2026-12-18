@@ -645,6 +645,7 @@
   .pill-btn{ height:38px; padding:0 16px; border-radius:999px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; background:var(--surface); color:var(--text); border:1px solid var(--border); box-shadow:0 8px 18px -6px rgba(60,40,20,.22), 0 1px 0 #fff inset; }
   .pill-btn.on{ background:var(--md-amber); color:#2B1D00; border:0; font-weight:700; box-shadow:0 8px 16px -6px rgba(110,70,0,.4); }
   .field-sel{ height:40px; border-radius:12px; padding:0 12px; font:inherit; font-size:13px; color:var(--text); background:#EDE9E2; border:1px solid #D3CDC2; box-shadow:inset 0 2px 4px rgba(60,40,20,.12); outline:0; }
+  .link-btn{background:none;border:0;color:var(--md-p,#B45309);font:inherit;font-weight:700;font-size:13px;padding:4px 0;cursor:pointer;}
   .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
   .ind-head, .fa-head{ display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px; }
   .ind-fpc{ display:none; flex-wrap:wrap; gap:10px; align-items:center; }
@@ -1503,6 +1504,37 @@ function openMailto(url){
   var MECANICOS = [{"cracha":"37781","nome":"FLAVIO GARCIA ZANETTE","turno":"A","cargo":"Mec. colhedora III","frente":"11"},{"cracha":"51420","nome":"BRUNO CERVANTES DOS SANTOS","turno":"C","cargo":"Mec. colhedora II","frente":"11"},{"cracha":"3566","nome":"MAURICIO ROSA GURUGE","turno":"A","cargo":"Mec. colhedora III","frente":"12"},{"cracha":"65563","nome":"ANDRE SANCHES DOS SANTOS","turno":"C","cargo":"Mec. colhedora III","frente":"12"},{"cracha":"","nome":"EDMILSON GREGÓRIO DE OLIVEIRA","turno":"A","cargo":"Mec. colhedora I","frente":"12"},{"cracha":"66409","nome":"MAURICIO APARECIDO CARDOSO DE OLIVEIRA","turno":"B","cargo":"Mec. colhedora II","frente":"13"},{"cracha":"47087","nome":"KLEBER MENDES ROCHA","turno":"A","cargo":"Mec. colhedora II","frente":"13"},{"cracha":"66307","nome":"BRUNO ALEXANDRE ALVES","turno":"C","cargo":"Mec. colhedora II","frente":"13"},{"cracha":"33857","nome":"TIAGO CARDOSO DOS SANTOS","turno":"A","cargo":"Mec. colhedora III","frente":"14"},{"cracha":"41899","nome":"DANILO PEREIRA AVELINO GOMES","turno":"C","cargo":"Mec. colhedora II","frente":"14"},{"cracha":"45643","nome":"JOAO CARLOS COUTINHO DA SILVA","turno":"C","cargo":"Mec. colhedora II","frente":"21"},{"cracha":"46526","nome":"DEILSON PEREIRA RIBEIRO","turno":"A","cargo":"Mec. colhedora II","frente":"21"},{"cracha":"68000","nome":"NATANIEL SOUZA LIMA","turno":"A","cargo":"Mec. colhedora I","frente":"21"},{"cracha":"66218","nome":"WAGNER FELIPE MACHADO DOS SANTOS","turno":"A","cargo":"Mec. colhedora II","frente":"22"},{"cracha":"52505","nome":"IAGO PEREIRA","turno":"A","cargo":"Mec. colhedora II","frente":"22"},{"cracha":"49275","nome":"ANDERSON FRANCA RIBEIRO DOS SANTOS","turno":"C","cargo":"Mec. colhedora II","frente":"22"},{"cracha":"65391","nome":"ANDERSON DA SILVA NASCIMENTO","turno":"B","cargo":"Mec. colhedora I","frente":"22"},{"cracha":"48806","nome":"RODRIGO DA SILVA MARTINS","turno":"B","cargo":"Mec. colhedora II","frente":"23"},{"cracha":"50581","nome":"FABIO ALEX AFONSO","turno":"A","cargo":"Mec. colhedora III","frente":"23"},{"cracha":"50879","nome":"ANTONIO MARCOS DE SOUZA","turno":"C","cargo":"Mec. colhedora II","frente":"23"},{"cracha":"47207","nome":"UILIAN SOUZA DE MATOS","turno":"C","cargo":"Mec. colhedora III","frente":"24"},{"cracha":"66112","nome":"JAIME BARBOSA DE MENESES","turno":"B","cargo":"Mec. colhedora II","frente":"24"},{"cracha":"67638","nome":"GABRIEL ANTONIO GERALDO","turno":"A","cargo":"Mec. colhedora I","frente":"24"},{"cracha":"47131","nome":"ANDRE DA SILVA LOPES","turno":"A","cargo":"Mec. colhedora III","frente":"24"},{"cracha":"67901","nome":"THIAGO CORDEIRO DE SOUZA","turno":"B","cargo":"Mec. colhedora I","frente":"24"},{"cracha":"53493","nome":"VOLMAR DIETRICH","turno":"A","cargo":"Mec. colhedora III","frente":"25"},{"cracha":"35659","nome":"LUCINEI RODRIGUES LOURENCO","turno":"B","cargo":"Mec. colhedora II","frente":"25"},{"cracha":"35153","nome":"EDERSON CEZAR ARCAIN DOS SANTOS","turno":"C","cargo":"Mec. colhedora II","frente":"25"}];
   function mecanicosAtuais(){ return state.mecLista ? state.mecLista.lista : MECANICOS; }
   function normFrota(v){ return String(v==null?"":v).replace(/\D/g,"").replace(/^0+/,""); }
+  /* frotas do cronograma importado (lista suspensa do apontamento): da unidade; a frente escolhida vem primeiro */
+  function frotasDoCronograma(uni, frente){
+    var fr = String(frente||"").replace(/\D/g,"").replace(/^0+/,""), all = {}, daFrente = {};
+    state.cron.forEach(function(c){
+      if(uni && c.unidade && c.unidade!==uni) return;
+      Object.keys(c.dias||{}).forEach(function(d){
+        var fs = c.dias[d];
+        Object.keys(fs).forEach(function(f){
+          (fs[f]||[]).forEach(function(x){ var k = normFrota(x); if(!k) return; all[k] = 1; if(fr && String(f)===fr) daFrente[k] = 1; });
+        });
+      });
+    });
+    var ord = function(o){ return Object.keys(o).sort(function(x,y){ return Number(x)-Number(y); }); };
+    var g1 = ord(daFrente), g2 = ord(all).filter(function(k){ return !daFrente[k]; });
+    return { daFrente:g1, outras:g2, total:g1.length+g2.length };
+  }
+  function frotaNumeroField(w){
+    var L = frotasDoCronograma(w.unidade, w.frente);
+    if(!L.total || w.frotaOutra){
+      return '<div class="field"><label class="field-label">Número da frota</label><input type="text" id="in-frotaNumero" class="mono" value="'+escapeHtml(w.frotaNumero)+'" placeholder="Ex.: 60054" inputmode="numeric">'+
+        (L.total ? '<button type="button" class="link-btn" data-action="frota-lista" style="margin-top:6px;">‹ Voltar para a lista de frotas</button>' : '')+'</div>';
+    }
+    var jaTem = L.daFrente.concat(L.outras).indexOf(String(w.frotaNumero))>-1;
+    var op = function(k){ return '<option value="'+k+'" '+(String(w.frotaNumero)===k?"selected":"")+'>'+k+'</option>'; };
+    var h = '<option value="">Selecione a frota…</option>';
+    if(L.daFrente.length) h += '<optgroup label="'+escapeHtml(w.frente)+'">'+L.daFrente.map(op).join("")+'</optgroup>'+(L.outras.length?'<optgroup label="Demais frotas">'+L.outras.map(op).join("")+'</optgroup>':"");
+    else h += L.outras.map(op).join("");
+    if(w.frotaNumero && !jaTem) h += op(String(w.frotaNumero));
+    h += '<option value="__outra">Outra (não está na lista)…</option>';
+    return '<div class="field"><label class="field-label">Número da frota</label><select id="in-frotaSel" class="mono">'+h+'</select></div>';
+  }
   function cronDocs(uni){ return state.cron.filter(function(c){ return !uni || c.unidade===uni; }); }
   function cronRange(docs){
     var ini = "", fim = "";
@@ -2647,7 +2679,7 @@ function openMailto(url){
           '<div class="field"><label class="field-label">Unidade</label>'+unidadeSeg("set-unidade", w.unidade)+'</div>'+
           '<div class="field-grid">'+
             '<div class="field"><label class="field-label">Frota (tipo)</label><select id="in-frotaTipo">'+opts+'</select></div>'+
-            '<div class="field"><label class="field-label">Número da frota</label><input type="text" id="in-frotaNumero" class="mono" value="'+escapeHtml(w.frotaNumero)+'" placeholder="Ex.: CH-104"></div>'+
+            frotaNumeroField(w)+
           '</div>'+
           '<div class="field"><label class="field-label">Frente</label><select id="in-frente"><option value="">Selecione a frente…</option>'+
             FRENTES_LIST.map(function(f){ return '<option value="Frente '+f+'" '+(w.frente==="Frente "+f?"selected":"")+'>Frente '+f+'</option>'; }).join("")+
@@ -3372,6 +3404,11 @@ function openMailto(url){
       var el = document.getElementById(id);
       if(el) el.addEventListener("input", refreshNextBtn);
     });
+    var froSel = document.getElementById("in-frotaSel");
+    if(froSel){ froSel.addEventListener("change", function(){
+      if(froSel.value==="__outra"){ state.wizard.frotaOutra = true; state.wizard.frotaNumero = ""; render(); return; }
+      state.wizard.frotaNumero = froSel.value; refreshNextBtn();
+    }); }
     var freSel = document.getElementById("in-frente");
     if(freSel){ freSel.addEventListener("change", function(){ state.wizard.frente = freSel.value; render(); }); }
     bindInput("in-horimetro", function(v){ state.wizard.horimetro = v; });
@@ -3444,7 +3481,8 @@ function openMailto(url){
     if(action==="nav-goto"){ state.route = t.getAttribute("data-route"); state.currentOsId=null; render(); return; }
     if(action==="go-mec-home"){ state.route="mec-home"; state.currentOsId=null; render(); return; }
     if(action==="go-lider-home"){ state.route="lider-home"; state.currentOsId=null; render(); return; }
-    if(action==="set-unidade"){ state.wizard.unidade = t.getAttribute("data-val"); render(); return; }
+    if(action==="frota-lista"){ state.wizard.frotaOutra = false; state.wizard.frotaNumero = ""; render(); return; }
+    if(action==="set-unidade"){ var nu = t.getAttribute("data-val"); if(nu!==state.wizard.unidade && !state.wizard.frotaOutra) state.wizard.frotaNumero = ""; state.wizard.unidade = nu; render(); return; }
     if(action==="set-lc-papel"){
       state.lcDraft = state.lcDraft || { nome: "", email: "", unidade: "" };
       state.lcDraft.papel = t.getAttribute("data-val"); render(); return;
