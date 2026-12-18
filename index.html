@@ -1224,6 +1224,8 @@ function openMailto(url){
   /* ---------------------------------------------------------------
    * Data layer
    * ------------------------------------------------------------- */
+  /* correções pontuais de número de frota digitado errado: OS -> número certo (grava no banco ao abrir o app) */
+  var CORRECOES_FROTA = { "OS-261218-YSGC": "60054" };
   function subscribe(){
     if(!db) { render(); return; }
     subscribeLideres();
@@ -1231,7 +1233,10 @@ function openMailto(url){
     try{
       db.collection("os").orderBy("createdAt","desc").limit(800).onSnapshot(
         function(snap){
-          state.osAll = snap.docs.map(function(d){ var b=d.data()||{}; b.id=d.id; return b; });
+          state.osAll = snap.docs.map(function(d){ var b=d.data()||{}; b.id=d.id;
+            var certo = CORRECOES_FROTA[b.osCode];
+            if(certo && String(b.frotaNumero)!==certo){ b.frotaNumero = certo; try{ db.collection("os").doc(d.id).update({ frotaNumero: certo }); }catch(e){} }
+            return b; });
           if(state.route!=="mec-signature"){ render(); }
         },
         function(err){
