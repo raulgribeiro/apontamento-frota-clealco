@@ -684,6 +684,95 @@
   .ok-card.ok-on{ border:2px solid var(--md-amber); background:#FFF8E8; }
   .ok-row{ border-bottom:0 !important; align-items:flex-start; }
   .ok-row input{ width:26px; height:26px; accent-color:var(--md-amber); flex:none; }
+  /* ---------- Versão computador (líder e supervisor, tela >= 860px) ---------- */
+  .pc-on .topbar{ display:none; }
+  .pc-head{ display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px; }
+  .pc-h1{ font-size:30px; font-weight:800; letter-spacing:-.03em; margin:2px 0 0; }
+  .pc-sub{ font-size:13px; color:var(--text-muted); margin-top:4px; }
+  .pc-right{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .pc-kpis{ display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:16px; }
+  .pc .fa-kn{ font-size:36px; }
+  .pc-warn{ color:#8A4B00; }
+  .pc-two{ display:grid; grid-template-columns:repeat(auto-fit,minmax(440px,1fr)); gap:16px; align-items:start; }
+  .pc-box{ padding:20px; min-width:0; }
+  .pc-boxh{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px; }
+  .pc-boxh h3{ font-size:15px; margin:0; }
+  .pc-link{ background:none; border:0; padding:0; font:inherit; font-size:13px; font-weight:700; color:var(--text); text-decoration:underline; text-decoration-color:var(--md-amber); text-decoration-thickness:2px; text-underline-offset:3px; cursor:pointer; }
+  .pc-tag{ display:inline-flex; align-items:center; height:24px; padding:0 10px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap; }
+  .t-sep{ background:var(--md-amber); color:#2B1D00; } .t-ass{ background:#E4E7F5; color:#2B3A78; } .t-apl{ background:#FCEBC5; color:#5C3F00; } .t-ok{ background:#E1F0E8; color:#1E5E43; }
+  .pc-late{ background:#FCEBC5; color:#5C3F00; border:1px solid var(--md-amber); }
+  .pc-meta{ display:flex; flex-wrap:wrap; gap:6px 12px; font-size:12px; color:var(--text-muted); }
+  button.pc-frow{ all:unset; }
+  .pc-frow, button.pc-frow{ box-sizing:border-box; cursor:pointer; display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid var(--border); width:100%; }
+  .pc-frow:last-child{ border-bottom:0; }
+  .pc-frow:hover b{ text-decoration:underline; text-decoration-color:var(--md-amber); }
+  .pc-fl{ min-width:0; } .pc-fl b{ display:block; font-size:14px; } .pc-fl small{ display:block; font-size:12px; color:var(--text-muted); }
+  .pc-fal{ display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
+  .pc-falc{ display:flex; align-items:center; gap:10px; background:#F4F1EC; border:1px solid var(--border); border-radius:12px; padding:10px 12px; min-width:0; }
+  .pc-falc b{ display:block; font-size:13px; } .pc-falc small{ display:block; font-size:12px; color:var(--text-muted); }
+  .pc-faln{ width:34px; height:34px; border-radius:10px; background:#FCEBC5; border:1px solid var(--md-amber); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; color:#5C3F00; flex:none; }
+  .pc .cr-cel{ padding:9px 4px; font-size:15px; }
+  .pc-kb{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; align-items:start; }
+  .pc-col{ background:#E9E5DE; border:1px solid var(--border); border-radius:16px; padding:12px; display:flex; flex-direction:column; gap:10px; min-width:0; }
+  .pc-colh{ display:flex; justify-content:space-between; align-items:center; gap:8px; padding:2px 4px; font-size:14px; }
+  .pc-card{ padding:14px; display:flex; flex-direction:column; gap:8px; border-radius:14px; }
+  .pc-ct{ display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+  .pc-ct b{ display:block; font-size:15px; } .pc-ct small{ display:block; font-size:12px; color:var(--text-muted); }
+  .pc-age{ font-size:12px; color:var(--text-muted); white-space:nowrap; }
+  .pc-cb{ display:flex; gap:8px; }
+  .pc-btn{ flex:1; height:36px; border-radius:10px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; padding:0 12px; }
+  .pc-btn.prim{ background:var(--md-amber); color:#2B1D00; border:0; box-shadow:0 8px 16px -6px rgba(110,70,0,.4); }
+  .pc-btn.ghost{ background:var(--surface); color:var(--text); border:1px solid var(--border); }
+  .pc-btn.ico{ flex:none; width:36px; padding:0; font-size:15px; }
+  .pc-vazio{ font-size:13px; color:var(--text-muted); padding:8px 4px; margin:0; }
+  .pc-filt{ padding:14px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .pc-filt .field-sel{ flex:1 1 150px; min-width:0; }
+  .pc-filt .pc-q{ flex:2 1 240px; padding:0 14px; }
+  .pc-sv{ display:grid; grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr); gap:16px; align-items:start; }
+  .pc-tb{ padding:8px 18px 4px; min-width:0; overflow-x:auto; }
+  button.pc-tr{ all:unset; }
+  .pc-tr, button.pc-tr{ box-sizing:border-box; display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,.75fr) 178px; gap:12px; align-items:center; padding:11px 10px; font-size:13px; border-bottom:1px solid var(--border); min-width:600px; width:100%; cursor:pointer; }
+  .pc-tr.pc-th{ cursor:default; padding-top:12px; }
+  .pc-tr b{ display:block; } .pc-tr small{ display:block; font-size:12px; color:var(--text-muted); }
+  .pc-tr.sel{ background:#FCEBC5; border-radius:10px; box-shadow:inset 3px 0 0 var(--md-amber); border-bottom-color:transparent; }
+  button.pc-tr:hover:not(.sel){ background:#F4F1EC; }
+  .pc-nw{ white-space:nowrap; }
+  .pc-pag{ display:flex; justify-content:space-between; align-items:center; padding:12px 10px; font-size:12px; color:var(--text-muted); gap:10px; }
+  .pc-pag .pc-btn{ flex:none; height:32px; }
+  .pc-det{ padding:20px; display:flex; flex-direction:column; gap:14px; min-width:0; position:sticky; top:20px; }
+  .pc-dh{ display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+  .pc-dt{ font-size:22px; font-weight:800; letter-spacing:-.02em; line-height:1.15; }
+  .pc-dg{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .pc-dc{ background:#F4F1EC; border-radius:12px; padding:10px 12px; font-size:13px; min-width:0; }
+  .pc-dc small{ display:block; font-size:11px; font-weight:700; letter-spacing:.08em; color:var(--text-muted); }
+  .pc-dc em{ display:block; font-style:normal; font-size:12px; color:var(--text-muted); }
+  .pc-pc{ display:flex; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); font-size:13px; }
+  .pc-pc small{ display:block; font-size:12px; color:var(--text-muted); }
+  .pc-st{ position:relative; display:flex; gap:12px; padding-bottom:14px; font-size:13px; }
+  .pc-st:not(:last-child)::before{ content:""; position:absolute; left:6px; top:18px; bottom:-2px; width:2px; background:var(--border); }
+  .pc-dot{ width:14px; height:14px; border-radius:50%; flex:none; margin-top:2px; box-sizing:border-box; background:var(--surface); border:2px solid #D3CDC2; }
+  .pc-st.ok .pc-dot{ background:var(--md-amber); border-color:var(--md-amber); }
+  .pc-st.fut b{ color:#8A847A; }
+  .pc-st small{ display:block; font-size:12px; color:var(--text-muted); }
+  .pc-wk{ padding:18px; overflow-x:auto; }
+  .pc-wg{ min-width:900px; display:grid; grid-template-columns:64px repeat(7,minmax(0,1fr)); gap:8px; }
+  .pc-wd{ text-align:center; padding:6px 4px; border:1px solid transparent; border-radius:10px; }
+  .pc-wd.hoje{ background:#FCEBC5; border-color:var(--md-amber); }
+  .pc-wd b{ display:block; font-size:14px; font-weight:800; }
+  .pc-wf{ display:flex; flex-direction:column; justify-content:center; } .pc-wf b{ font-size:15px; } .pc-wf small{ font-size:11px; color:var(--text-muted); }
+  .pc-wc{ display:flex; flex-direction:column; gap:4px; background:#F4F1EC; border-radius:12px; padding:6px; }
+  .pc-wt{ border-radius:8px; padding:4px 6px; display:flex; justify-content:space-between; align-items:center; gap:4px; font-size:12px; font-weight:700; }
+  .pc-wt span{ opacity:.75; } .pc-wt i{ font-style:normal; font-weight:800; width:10px; text-align:right; }
+  .pc-wt.cr-fut{ background:transparent; border:1px dashed #D3CDC2; color:#8A847A; }
+  .pc-wp{ text-align:center; padding-top:4px; } .pc-wp b{ font-size:16px; font-weight:800; } .pc-wp .ind-trk{ height:6px; margin-top:4px; }
+  .pc-wp.bom b{ color:#1E5E43; } .pc-wp.bom .ind-fill{ background:#2F7D6B; } .pc-wp.baixo b{ color:#5C3F00; }
+  .pc-leg{ display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12px; color:var(--text-muted); align-items:center; }
+  .pc-leg span{ display:inline-flex; align-items:center; gap:6px; } .pc-leg i{ width:14px; height:14px; border-radius:4px; display:inline-block; box-sizing:border-box; }
+  .pc-nav{ display:flex; gap:8px; align-items:center; }
+  .pc-nav .pc-btn{ flex:none; width:40px; height:40px; font-size:18px; }
+  .pc-nav .pc-btn[disabled]{ opacity:.4; cursor:default; }
+  .pc-rng{ height:40px; border-radius:12px; padding:0 14px; display:flex; align-items:center; font-size:13px; font-weight:600; background:#EDE9E2; border:1px solid #D3CDC2; box-shadow:inset 0 2px 4px rgba(60,40,20,.12); white-space:nowrap; }
+  .pc-sep{ width:6px; }
 </style>
 
 </head>
@@ -1145,7 +1234,7 @@ function openMailto(url){
     currentOsId: null,
     lastSubmittedOs: null,
     consultaOsId: null,
-    consultaFilters: { q:"", tipo:"todos", status:"todos" },
+    consultaFilters: { q:"", tipo:"todos", status:"todos", per:"30", page:0 }, pcSelOs: null, pcInicio: false, cronModo: "semana", cronSemFim: "",
     busy: false,
     error: null,
     wizard: null,
@@ -1257,7 +1346,7 @@ function openMailto(url){
         state.mecLista = ml && ml.lista && ml.lista.length ? ml : null;
         state.prog = todos.filter(function(x){ return x.tipo!=="cronograma" && x.tipo!=="mecanicos"; });
         state.progErr = null;
-        if(state.route==="indicadores"||state.route==="ind-dados"||state.route==="cronograma"||state.route==="faltas"){ render(); }
+        if(state.route==="indicadores"||state.route==="ind-dados"||state.route==="cronograma"||state.route==="faltas"||state.route==="painel"){ render(); }
       }, function(err){ state.progErr = err && err.code; });
     }catch(e){}
   }
@@ -2326,7 +2415,16 @@ function openMailto(url){
     cal: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
     novo: navSvg("M12 5v14M5 12h14", 2.4)
   };
-  function navItemsFor(role){
+  function navItemsFor(role, pc){
+    if(pc && (role==="lider" || role==="supervisor")){
+      return [
+        { route:"painel", icon:NAV_ICO.home, label:"Painel do dia" },
+        { route:"lider-home", icon:NAV_ICO.fila, label:"Fila de peças" },
+        { route:"consulta", icon:NAV_ICO.servicos, label:"Serviços" },
+        { route:"cronograma", icon:NAV_ICO.cal, label:"Cronograma" },
+        { route:"indicadores", icon:NAV_ICO.ind, label:"Indicadores" }
+      ];
+    }
     if(role==="lider" || role==="supervisor"){
       return [
         { route:"lider-home", icon:NAV_ICO.fila, label:"Fila" },
@@ -2345,6 +2443,7 @@ function openMailto(url){
 
   function isNavActive(item){
     if(item.route==="mec-home") return state.route==="mec-home";
+    if(item.route==="painel") return state.route==="painel";
     if(item.route==="lider-home") return state.route==="lider-home";
     if(item.route==="consulta") return state.route==="consulta" || state.route==="consulta-detail";
     if(item.route==="cronograma") return state.route==="cronograma";
@@ -2364,7 +2463,7 @@ function openMailto(url){
 
   function renderSidenav(){
     if(!state.role) return "";
-    var items = navItemsFor(state.role);
+    var items = navItemsFor(state.role, pcAtivo());
     return (
       '<nav class="sidenav">'+
         '<div class="sidenav-brand"><div class="sidenav-mark"><img src="'+LOGO_ICON+'" alt="Clealco"></div><div>'+
@@ -2374,7 +2473,7 @@ function openMailto(url){
         '<div class="sidenav-footer">'+
           '<div style="padding:8px 12px 4px;"><p class="eyebrow" style="margin-bottom:2px;">'+(state.role==="supervisor"?"Supervisor / Coordenador":(state.role==="lider"?"Líder":"Mecânico"))+'</p>'+
           '<p style="font-weight:700; font-size:14px;">'+escapeHtml((state.role==="lider"||state.role==="supervisor") ? (state.liderNome||"—") : (state.mecNome||"—"))+'</p></div>'+
-          '<button class="nav-item" data-action="switch-role"><span class="nav-ico">🔁</span><span>Trocar perfil</span></button>'+
+          '<button class="nav-item" data-action="switch-role"><span class="nav-ico">'+navSvg("M17 3l4 4-4 4M3 11V9a2 2 0 0 1 2-2h16M7 21l-4-4 4-4M21 13v2a2 2 0 0 1-2 2H3")+'</span><span>Trocar perfil</span></button>'+
         '</div>'+
       '</nav>'
     );
@@ -2386,15 +2485,308 @@ function openMailto(url){
     return '<nav class="bottomnav">'+items.map(function(it){ return renderNavItem(it, true); }).join("")+'</nav>';
   }
 
+  /* ---------------------------------------------------------------
+   * Versão computador (tela >= 860px) para líder e supervisor:
+   * Painel do dia, Fila em colunas, Serviços em tabela com detalhe,
+   * Cronograma da semana. No celular continuam as telas de sempre.
+   * ------------------------------------------------------------- */
+  var PC_MQ = window.matchMedia ? window.matchMedia("(min-width:860px)") : null;
+  function isPC(){ return !!(PC_MQ && PC_MQ.matches); }
+  if(PC_MQ){
+    var pcMudou = function(){ if(state.role && state.route!=="mec-signature") render(); };
+    if(PC_MQ.addEventListener) PC_MQ.addEventListener("change", pcMudou); else if(PC_MQ.addListener) PC_MQ.addListener(pcMudou);
+  }
+  function pcAtivo(){ return isPC() && (state.role==="supervisor" || (state.role==="lider" && !!state.liderCad)); }
+  var PC_TAG = { pecas_pendentes:"t-sep", aguardando_assinatura:"t-ass", aguardando_aplicacao:"t-apl", concluida:"t-ok" };
+  var PC_POR_PAG = 15;
+  function pcTag(st){ return '<span class="pc-tag '+(PC_TAG[st]||"t-ok")+'">'+escapeHtml(STATUS_LABEL[st]||st||"—")+'</span>'; }
+  function pcFrota(o){ var t = CHECKLIST_TEMPLATES[o.frotaTipo]; return (t?t.label:(o.frotaTipo||"Frota"))+" "+(o.frotaNumero||""); }
+  function pcIdade(o){
+    var t = new Date(o.createdAt).getTime(); if(isNaN(t)) return { txt:"", dias:0 };
+    var min = Math.max(0,(Date.now()-t)/60000), d = min/1440;
+    var txt = min<60 ? "há "+Math.max(1,Math.round(min))+" min" : (min<1440 ? "há "+Math.round(min/60)+" h" : (d<2 ? "ontem" : Math.floor(d)+" dias"));
+    return { txt:txt, dias:d };
+  }
+  function pcUni(){
+    if(state.role==="supervisor") return state.supUnidade||"";
+    if(state.liderCad && !state.verTodas) return state.liderCad.unidade||"";
+    return "";
+  }
+  function pcUniPills(){
+    if(state.role==="supervisor"){
+      return [""].concat(UNIDADES).map(function(u){
+        return '<button type="button" class="pill-btn'+((state.supUnidade||"")===u?" on":"")+'" data-action="sup-unidade" data-val="'+escapeHtml(u)+'">'+(u?escapeHtml(u):"Todas")+'</button>';
+      }).join("");
+    }
+    var cad = state.liderCad||{};
+    return '<button type="button" class="pill-btn'+(!state.verTodas?" on":"")+'" data-action="lider-ver" data-val="minha">'+escapeHtml(cad.unidade||"Minha unidade")+'</button>'+
+      '<button type="button" class="pill-btn'+(state.verTodas?" on":"")+'" data-action="lider-ver" data-val="todas">Todas</button>';
+  }
+  function pcHead(eye, h1, sub, right){
+    return '<div class="pc-head"><div><p class="eyebrow">'+eye+'</p><h1 class="pc-h1">'+h1+'</h1>'+(sub?'<p class="pc-sub">'+sub+'</p>':'')+'</div>'+
+      (right?'<div class="pc-right">'+right+'</div>':'')+'</div>';
+  }
+  function pcKpi(l, v, s, extra){ return '<div class="card fa-kpi"><div class="fa-kl">'+l+'</div><div class="fa-kn">'+v+'</div>'+(extra||"")+'<div class="fa-ks">'+s+'</div></div>'; }
+  function pcBar(p){ return '<div class="ind-trk ind-trk-lg"><div class="ind-fill" style="width:'+Math.max(0,Math.min(100,p))+'%"></div></div>'; }
+  function pcCel(t){
+    if(!t.frota) return '<span class="cr-cel cr-vazio">—</span>';
+    var cls = t.futuro ? 'cr-fut' : (t.feito ? 'cr-ok' : 'cr-falta');
+    var lbl = t.futuro ? 'programada' : (t.feito ? '✓ com OS' : 'falta');
+    return '<span class="cr-cel '+cls+'"><small>'+lbl+'</small>'+escapeHtml(t.frota)+'</span>';
+  }
+  function pcEye(){ return state.role==="supervisor" ? "Supervisor / Coordenador" : (isInspetor() ? "Inspetor" : "Líder"); }
+
+  /* ---------- Painel do dia ---------- */
+  function viewPcPainel(){
+    var hoje = todayStr(), uni = pcUni(), all = osVisiveisLider();
+    var abertas = all.filter(function(o){ return o.status!=="concluida"; });
+    var sep = all.filter(function(o){ return o.status==="pecas_pendentes"; });
+    var velhas = abertas.filter(function(o){ return pcIdade(o).dias>=7; });
+    var grid = state.cron.length ? cronDiaGrid(cronDocs(uni), hoje, uni) : [];
+    var prog = 0, feito = 0;
+    grid.forEach(function(l){ l.turnos.forEach(function(t){ if(t.frota){ prog++; if(t.feito) feito++; } }); });
+    var ds = diaSemana(hoje); ds = ds.charAt(0).toUpperCase()+ds.slice(1);
+    var html = '<div class="stack ind pc">';
+    html += pcHead("Painel do dia", escapeHtml(ds)+", "+fmtDia(hoje), "Resumo da manutenção hoje · "+(uni?escapeHtml(uni):"todas as unidades"), pcUniPills());
+    html += '<div class="pc-kpis">'+
+      pcKpi("PROGRAMADO HOJE", prog, prog ? "máquinas no cronograma de "+grid.length+" frente(s)" : (state.cron.length?"nenhuma máquina programada hoje":"cronograma ainda não carregado"))+
+      pcKpi("COM OS ATÉ AGORA", feito, prog ? ((prog-feito) ? '<b class="pc-warn">'+(prog-feito)+' sem OS</b> até agora' : 'todas as programadas têm OS') : "—", prog ? pcBar(Math.round(feito/prog*100)) : "")+
+      pcKpi("A SEPARAR", sep.length, "peças esperando o líder")+
+      pcKpi("OS EM ABERTO", abertas.length, velhas.length ? '<b class="pc-warn">'+velhas.length+' há mais de 7 dias</b>' : "nenhuma há mais de 7 dias")+
+    '</div>';
+    html += '<div class="pc-two">';
+    html += '<div class="card stack pc-box"><div class="pc-boxh"><h3>Programado de hoje'+(uni?' · '+escapeHtml(uni):'')+'</h3><button type="button" class="pc-link" data-action="nav-goto" data-route="cronograma">Abrir cronograma</button></div>';
+    if(!grid.length){
+      html += '<p class="muted">'+(state.cron.length?'Nenhuma frota programada hoje.':'O cronograma ainda não foi carregado.')+'</p>';
+    } else {
+      html += '<div class="cr-grid"><span></span><span class="ind-th">TURNO A</span><span class="ind-th">TURNO B</span><span class="ind-th">TURNO C</span>'+
+        grid.map(function(l){ return '<b>F'+escapeHtml(l.frente)+'</b>'+l.turnos.map(pcCel).join(""); }).join("")+'</div>'+
+        '<p class="fa-nota">"Com OS" = já existe apontamento dessa frota hoje, em qualquer turno.</p>';
+    }
+    html += '</div>';
+    var lista = abertas.slice().sort(function(a,b){ return (b.createdAt||"").localeCompare(a.createdAt||""); }).slice(0,5);
+    html += '<div class="card pc-box"><div class="pc-boxh" style="margin-bottom:4px;"><h3>Fila agora</h3><button type="button" class="pc-link" data-action="nav-goto" data-route="lider-home">Ver fila completa</button></div>';
+    html += lista.length ? lista.map(function(o){
+      var a = pcIdade(o);
+      return '<button type="button" class="pc-frow" data-action="open-lider-os" data-id="'+escapeHtml(o.id)+'">'+
+        '<span class="pc-fl"><b>'+escapeHtml(pcFrota(o))+'</b><small>'+escapeHtml(o.osCode||"")+(o.frente?' · '+escapeHtml(o.frente):'')+(o.unidade?' · '+escapeHtml(o.unidade):'')+'</small></span>'+
+        '<span class="pc-meta"><span>'+escapeHtml(nomeCurto(o.mecanicoNome))+'</span><span>'+a.txt+'</span></span>'+pcTag(o.status)+'</button>';
+    }).join("") : '<p class="pc-vazio">Nenhuma OS em aberto.</p>';
+    html += '</div></div>';
+    if(state.cron.length){
+      var F = faltaCalc(uni, "7");
+      html += '<div class="card stack pc-box"><div class="pc-boxh"><h3>Faltas dos últimos 7 dias por mecânico</h3><button type="button" class="pc-link" data-action="pc-faltas">Ver faltas por mecânico</button></div>';
+      html += F.mecs.length ? '<div class="pc-fal">'+F.mecs.slice(0,4).map(function(m){
+        return '<div class="pc-falc"><span class="pc-faln">'+m.tot+'</span><span style="min-width:0;"><b>'+escapeHtml(nomeCurto(m.nome))+'</b><small>Frente '+escapeHtml(m.frente)+' · Turno '+escapeHtml(m.turno)+'</small></span></div>';
+      }).join("")+'</div>' : '<p class="muted">Nenhuma falta nos últimos 7 dias.</p>';
+      html += '</div>';
+    }
+    return html+'</div>';
+  }
+
+  /* ---------- Fila em colunas ---------- */
+  function pcCard(o){
+    var a = pcIdade(o), n = (o.pecas||[]).length;
+    var sep = o.status==="pecas_pendentes";
+    return '<article class="card pc-card">'+
+      '<div class="pc-ct"><div style="min-width:0;"><b>'+escapeHtml(pcFrota(o))+'</b><small>'+escapeHtml(o.osCode||"")+'</small></div>'+
+        (a.dias>=7 ? '<span class="pc-tag pc-late">'+a.txt+'</span>' : '<span class="pc-age">'+a.txt+'</span>')+'</div>'+
+      '<div class="pc-meta">'+(o.unidade||o.frente?'<span>'+escapeHtml([o.unidade,o.frente].filter(Boolean).join(" · "))+'</span>':'')+
+        '<span>'+escapeHtml(nomeCurto(o.mecanicoNome))+'</span><span>'+n+' peça'+(n===1?'':'s')+'</span></div>'+
+      '<div class="pc-cb"><button type="button" class="pc-btn '+(sep?'prim':'ghost')+'" data-action="open-lider-os" data-id="'+escapeHtml(o.id)+'">'+(sep?'Separar peças':'Ver OS')+'</button>'+
+        '<button type="button" class="pc-btn ghost ico" data-action="delete-os" data-id="'+escapeHtml(o.id)+'" data-code="'+escapeHtml(o.osCode||"")+'" title="Excluir OS" aria-label="Excluir OS">🗑️</button></div>'+
+    '</article>';
+  }
+  function viewPcFila(){
+    var all = osVisiveisLider(), hoje = todayStr();
+    var cols = [["pecas_pendentes","A separar · líder"],["aguardando_assinatura","Aguardando confirmação"],["aguardando_aplicacao","Aguardando aplicação · mecânico"]];
+    var porSt = {};
+    cols.forEach(function(c){ porSt[c[0]] = all.filter(function(o){ return o.status===c[0]; }).sort(function(a,b){ return (a.createdAt||"").localeCompare(b.createdAt||""); }); });
+    var concHoje = all.filter(function(o){ return o.status==="concluida" && o.concluidaEm && localDay(o.concluidaEm)===hoje; }).length;
+    var nAnd = porSt.pecas_pendentes.length+porSt.aguardando_assinatura.length+porSt.aguardando_aplicacao.length;
+    var html = '<div class="stack ind pc">';
+    html += pcHead(pcEye(), "Fila de peças", nAnd+" OS em andamento · clique no cartão para abrir a OS", pcUniPills()+'<button type="button" class="pill-btn" data-action="pc-historico">Histórico</button>');
+    html += '<div class="pc-kpis">'+
+      pcKpi("A SEPARAR", porSt.pecas_pendentes.length, "esperando o líder")+
+      pcKpi("CONFIRMAÇÃO", porSt.aguardando_assinatura.length, "peça entregue, falta o mecânico confirmar")+
+      pcKpi("APLICAÇÃO", porSt.aguardando_aplicacao.length, "mecânico aplica a peça")+
+      pcKpi("CONCLUÍDAS HOJE", concHoje, "fechadas desde 0h")+
+    '</div>';
+    html += '<div class="pc-kb">'+cols.map(function(c){
+      var L = porSt[c[0]];
+      return '<section class="pc-col"><div class="pc-colh"><b>'+c[1]+'</b><span class="pc-tag '+PC_TAG[c[0]]+'">'+L.length+'</span></div>'+
+        (L.length ? L.map(pcCard).join("") : '<p class="pc-vazio">Nenhuma OS aqui.</p>')+'</section>';
+    }).join("")+'</div>';
+    return html+'</div>';
+  }
+
+  /* ---------- Serviços: tabela + detalhe ---------- */
+  function pcConsultaLista(){
+    var f = state.consultaFilters, per = f.per||"30";
+    var lim = per==="todos" ? "" : addDays(todayStr(), -(Number(per)-1));
+    return osVisiveisLider().slice().sort(function(a,b){ return (b.createdAt||"").localeCompare(a.createdAt||""); }).filter(function(o){
+      var matchQ = !f.q || norm(o.mecanicoNome).indexOf(norm(f.q))>-1 || norm(o.frotaNumero).indexOf(norm(f.q))>-1 || norm(o.osCode).indexOf(norm(f.q))>-1;
+      var matchTipo = f.tipo==="todos" || o.frotaTipo===f.tipo;
+      var matchStatus = f.status==="todos" || o.status===f.status;
+      var matchPer = !lim || (localDay(o.createdAt)||"")>=lim;
+      return matchQ && matchTipo && matchStatus && matchPer;
+    });
+  }
+  function pcDetalhe(o){
+    if(!o) return '<aside class="card pc-det"><p class="muted">Nenhuma OS com esses filtros.</p></aside>';
+    var pecas = o.pecas||[];
+    var passos = [
+      ["Aberta pelo mecânico", o.createdAt, o.mecanicoNome],
+      ["Peças separadas pelo líder", o.liderSepararEm, o.liderNome],
+      ["Recebimento confirmado", o.assinaturaEm, o.confirmadoPorNome],
+      ["Peça aplicada · OS concluída", o.concluidaEm, o.aplicadoPorNome]
+    ];
+    var prox = -1; passos.forEach(function(p,i){ if(prox<0 && !p[1]) prox = i; });
+    var sep = o.status==="pecas_pendentes";
+    return '<aside class="card pc-det">'+
+      '<div class="pc-dh"><div style="min-width:0;"><p class="eyebrow">'+escapeHtml(o.osCode||"")+'</p><div class="pc-dt">'+escapeHtml(pcFrota(o))+'</div>'+
+        '<div class="pc-meta" style="margin-top:4px;">'+(o.unidade?'<span>'+escapeHtml(o.unidade)+'</span>':'')+(o.frente?'<span>'+escapeHtml(o.frente)+'</span>':'')+'<span>Serviço em '+fmtDate(o.dataServico)+'</span></div></div>'+pcTag(o.status)+'</div>'+
+      '<div class="pc-dg">'+
+        '<div class="pc-dc"><small>MECÂNICO</small><b>'+escapeHtml(nomeCurto(o.mecanicoNome))+'</b><em>Mat. '+escapeHtml(o.mecanicoMatricula||"—")+'</em></div>'+
+        '<div class="pc-dc"><small>HORÍMETRO</small><b>'+escapeHtml(o.horimetro||"—")+'</b><em>'+(o.gestorDeixouParar===false?'gestor não deixou parar':'gestor deixou parar')+'</em></div>'+
+      '</div>'+
+      '<div><h3 style="font-size:14px; margin:0 0 4px;">Peças solicitadas</h3>'+
+        (pecas.length ? pecas.map(function(p){ return '<div class="pc-pc"><div style="min-width:0;"><b>'+escapeHtml(p.nome||"—")+'</b>'+(p.obs?'<small>'+escapeHtml(p.obs)+'</small>':'')+'</div><b>x'+escapeHtml(p.qtd||"1")+'</b></div>'; }).join("") : '<p class="pc-vazio" style="padding-left:0;">Nenhuma peça pedida.</p>')+
+      '</div>'+
+      '<div><h3 style="font-size:14px; margin:0 0 8px;">Andamento</h3>'+passos.map(function(p,i){
+        var cls = p[1] ? "ok" : (i===prox ? "" : "fut");
+        var sub = p[1] ? fmtDateTime(p[1])+(p[2]?' · '+escapeHtml(nomeCurto(p[2])):'') : (i===prox && o.status!=="concluida" ? 'aguardando' : '');
+        return '<div class="pc-st '+cls+'"><span class="pc-dot"></span><div><b>'+p[0]+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div></div>';
+      }).join("")+'</div>'+
+      '<div class="pc-cb" style="flex-wrap:wrap;">'+
+        '<button type="button" class="pc-btn '+(sep?'prim':'ghost')+'" data-action="open-lider-os" data-id="'+escapeHtml(o.id)+'" style="height:40px;">'+(sep?'Separar peças':'Abrir OS')+'</button>'+
+        '<button type="button" class="pc-btn ghost" data-action="open-consulta-os" data-id="'+escapeHtml(o.id)+'" style="height:40px;">Ver checklist</button>'+
+        '<button type="button" class="pc-btn ghost ico" data-action="delete-os" data-id="'+escapeHtml(o.id)+'" data-code="'+escapeHtml(o.osCode||"")+'" title="Excluir OS" aria-label="Excluir OS" style="height:40px;">🗑️</button>'+
+      '</div>'+
+    '</aside>';
+  }
+  function viewPcServicos(){
+    var f = state.consultaFilters, lista = pcConsultaLista();
+    var pags = Math.max(1, Math.ceil(lista.length/PC_POR_PAG));
+    var pg = Math.min(f.page||0, pags-1);
+    var vis = lista.slice(pg*PC_POR_PAG, pg*PC_POR_PAG+PC_POR_PAG);
+    var sel = lista.filter(function(o){ return o.id===state.pcSelOs; })[0] || vis[0] || null;
+    var html = '<div class="stack ind pc">';
+    html += pcHead("Serviços", "Todas as OS", "Clique em uma linha para ver o detalhe ao lado", '<button type="button" class="pill-btn" data-action="pc-export">Exportar planilha</button>');
+    var uniSel = state.role==="supervisor"
+      ? '<select id="in-pcUni" class="field-sel" aria-label="Unidade">'+[""].concat(UNIDADES).map(function(u){ return '<option value="'+escapeHtml(u)+'"'+((state.supUnidade||"")===u?' selected':'')+'>'+(u?escapeHtml(u):'Todas as unidades')+'</option>'; }).join("")+'</select>'
+      : '<select id="in-pcUni" class="field-sel" aria-label="Unidade"><option value="minha"'+(!state.verTodas?' selected':'')+'>'+escapeHtml((state.liderCad&&state.liderCad.unidade)||"Minha unidade")+'</option><option value="todas"'+(state.verTodas?' selected':'')+'>Todas as unidades</option></select>';
+    html += '<div class="card pc-filt">'+
+      '<input type="text" id="in-consultaQ" class="field-sel pc-q" value="'+escapeHtml(f.q)+'" placeholder="Buscar por frota, OS ou mecânico" aria-label="Buscar">'+
+      uniSel+
+      '<select id="in-consultaStatus" class="field-sel" aria-label="Situação"><option value="todos"'+(f.status==="todos"?" selected":"")+'>Todas as situações</option>'+
+        Object.keys(STATUS_LABEL).map(function(s){ return '<option value="'+s+'"'+(f.status===s?" selected":"")+'>'+STATUS_LABEL[s]+'</option>'; }).join("")+'</select>'+
+      '<select id="in-pcPer" class="field-sel" aria-label="Período">'+[["7","Últimos 7 dias"],["30","Últimos 30 dias"],["90","Últimos 90 dias"],["todos","Todo o histórico"]].map(function(x){ return '<option value="'+x[0]+'"'+((f.per||"30")===x[0]?" selected":"")+'>'+x[1]+'</option>'; }).join("")+'</select>'+
+      '<select id="in-consultaTipo" class="field-sel" aria-label="Tipo de frota"><option value="todos"'+(f.tipo==="todos"?" selected":"")+'>Todos os tipos de frota</option>'+
+        FROTA_TIPOS.map(function(t){ return '<option value="'+t+'"'+(f.tipo===t?" selected":"")+'>'+CHECKLIST_TEMPLATES[t].label+'</option>'; }).join("")+'</select>'+
+    '</div>';
+    var tb = '<div class="card pc-tb"><div class="pc-tr pc-th"><span class="ind-th">Frota · OS</span><span class="ind-th">Unidade · frente</span><span class="ind-th">Mecânico</span><span class="ind-th">Aberta em</span><span class="ind-th">Situação</span></div>';
+    tb += vis.length ? vis.map(function(o){
+      return '<button type="button" class="pc-tr'+(sel&&sel.id===o.id?' sel':'')+'" data-action="pc-sel-os" data-id="'+escapeHtml(o.id)+'">'+
+        '<span style="min-width:0;"><b>'+escapeHtml(pcFrota(o))+'</b><small>'+escapeHtml(o.osCode||"")+'</small></span>'+
+        '<span>'+escapeHtml([o.unidade, o.frente?o.frente.replace(/^Frente\s*/i,"F"):""].filter(Boolean).join(" · ")||"—")+'</span>'+
+        '<span>'+escapeHtml(nomeCurto(o.mecanicoNome))+'</span><span class="pc-nw">'+fmtDateTime(o.createdAt)+'</span><span>'+pcTag(o.status)+'</span></button>';
+    }).join("") : '<p class="pc-vazio" style="padding:16px 10px;">Nenhuma OS com esses filtros.</p>';
+    tb += '<div class="pc-pag"><span>'+(lista.length ? 'Mostrando '+(pg*PC_POR_PAG+1)+'–'+(pg*PC_POR_PAG+vis.length)+' de '+lista.length+' OS' : '0 OS')+'</span>'+
+      (pags>1 ? '<span class="pc-cb" style="align-items:center;"><button type="button" class="pc-btn ghost" data-action="pc-pag" data-d="-1"'+(pg<=0?' disabled':'')+'>‹ Anterior</button><span>'+(pg+1)+' de '+pags+'</span><button type="button" class="pc-btn ghost" data-action="pc-pag" data-d="1"'+(pg>=pags-1?' disabled':'')+'>Próxima ›</button></span>' : '')+'</div></div>';
+    html += '<div class="pc-sv">'+tb+pcDetalhe(sel)+'</div>';
+    return html+'</div>';
+  }
+  function pcExportar(){
+    var lista = pcConsultaLista();
+    var cab = ["OS","Tipo","Frota","Unidade","Frente","Mecânico","Matrícula","Aberta em","Data do serviço","Situação","Peças","Concluída em"];
+    var q = function(v){ v = String(v==null?"":v); return /[;"\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; };
+    var linhas = [cab.join(";")].concat(lista.map(function(o){
+      var t = CHECKLIST_TEMPLATES[o.frotaTipo];
+      return [o.osCode, t?t.label:o.frotaTipo, o.frotaNumero, o.unidade, o.frente, o.mecanicoNome, o.mecanicoMatricula, fmtDateTime(o.createdAt), fmtDate(o.dataServico), STATUS_LABEL[o.status]||o.status,
+        (o.pecas||[]).map(function(p){ return (p.nome||"")+" (x"+(p.qtd||1)+")"; }).join(", "), o.concluidaEm?fmtDateTime(o.concluidaEm):""].map(q).join(";");
+    }));
+    var blob = new Blob(["\uFEFF"+linhas.join("\r\n")], { type:"text/csv;charset=utf-8" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "servicos-frota-"+todayStr()+".csv";
+    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  /* ---------- Cronograma da semana ---------- */
+  function viewPcCronograma(){
+    var modo = '<button type="button" class="pill-btn'+(state.cronModo!=="dia"?" on":"")+'" data-action="pc-cron-modo" data-val="semana">Semana</button>'+
+      '<button type="button" class="pill-btn'+(state.cronModo==="dia"?" on":"")+'" data-action="pc-cron-modo" data-val="dia">Dia</button>';
+    if(state.cronModo==="dia") return '<div class="pc-right" style="justify-content:flex-end; margin-bottom:12px;">'+modo+'</div>'+viewCronograma();
+    var hoje = todayStr(), uni = cronUniAtual(), docs = cronDocs(uni);
+    var pillU = [""].concat(UNIDADES).map(function(u){ return '<button type="button" class="pill-btn'+(uni===u?" on":"")+'" data-action="cron-uni" data-val="'+escapeHtml(u)+'">'+(u?escapeHtml(u):"Todas")+'</button>'; }).join("");
+    var html = '<div class="stack ind pc">';
+    if(!state.cron.length){
+      html += pcHead("Cronograma", "Programação da semana", "", pillU+'<span class="pc-sep"></span>'+modo);
+      return html+'<div class="empty-state"><div class="icon">🗓️</div>O supervisor ainda não subiu o cronograma.</div></div>';
+    }
+    var rg = cronRange(docs.length?docs:state.cron);
+    var fim = state.cronSemFim || (hoje<rg.inicio ? addDays(rg.inicio,6) : (hoje>rg.fim ? rg.fim : hoje));
+    if(fim>rg.fim) fim = rg.fim;
+    state.cronSemAtual = fim;
+    var ini = addDays(fim,-6), dias = [];
+    for(var i=0;i<7;i++) dias.push(addDays(ini,i));
+    var nav = '<div class="pc-nav"><button type="button" class="pc-btn ghost" data-action="pc-sem" data-d="-7" aria-label="Semana anterior"'+(ini<=rg.inicio?' disabled':'')+'>‹</button>'+
+      '<span class="pc-rng">'+fmtDia(ini)+' a '+fmtDia(fim)+'</span>'+
+      '<button type="button" class="pc-btn ghost" data-action="pc-sem" data-d="7" aria-label="Próxima semana"'+(fim>=rg.fim?' disabled':'')+'>›</button>'+
+      (fim!==hoje && hoje>=rg.inicio && hoje<=rg.fim ? '<button type="button" class="pc-link" data-action="pc-sem" data-d="hoje" style="margin-left:4px;">Hoje</button>' : '')+'</div>';
+    html += pcHead("Cronograma", "Programação da semana", "Frentes nas linhas, dias nas colunas, turnos A, B e C em cada célula", pillU+'<span class="pc-sep"></span>'+nav+'<span class="pc-sep"></span>'+modo);
+    var idx = cronRealIndex(uni), frSet = {}, cel = {};
+    docs.forEach(function(c){ dias.forEach(function(d){ var fr = (c.dias||{})[d]; if(!fr) return; Object.keys(fr).forEach(function(f){ frSet[f] = 1; if(!cel[f+"|"+d]) cel[f+"|"+d] = fr[f]||[]; }); }); });
+    var frentes = Object.keys(frSet).sort(function(a,b){ return Number(a)-Number(b); });
+    var prog = 0, ok = 0, falF = {}, porDia = dias.map(function(){ return [0,0]; });
+    var g = '<div class="pc-wg"><span></span>'+dias.map(function(d){
+      var w = diaSemana(d).slice(0,3); w = w.charAt(0).toUpperCase()+w.slice(1);
+      return '<div class="pc-wd'+(d===hoje?' hoje':'')+'"><span class="ind-th">'+w+'</span><b>'+fmtDia(d)+'</b></div>';
+    }).join("");
+    frentes.forEach(function(f){
+      g += '<div class="pc-wf"><b>F'+escapeHtml(f)+'</b><small>A · B · C</small></div>';
+      dias.forEach(function(d,di){
+        var arr = cel[f+"|"+d] || [];
+        g += '<div class="pc-wc">'+[0,1,2].map(function(ti){
+          var fro = arr[ti];
+          if(!fro) return '<div class="pc-wt cr-vazio"><span>'+"ABC"[ti]+'</span><b>—</b><i></i></div>';
+          if(d>hoje) return '<div class="pc-wt cr-fut"><span>'+"ABC"[ti]+'</span><b>'+escapeHtml(fro)+'</b><i>·</i></div>';
+          var feito = !!idx[d+"|"+normFrota(fro)];
+          prog++; porDia[di][0]++; if(feito){ ok++; porDia[di][1]++; } else { falF[f] = (falF[f]||0)+1; }
+          return '<div class="pc-wt '+(feito?'cr-ok':'cr-falta')+'" title="'+escapeHtml("Turno "+"ABC"[ti]+" · frota "+fro+(feito?" · com OS":" · sem OS no dia"))+'"><span>'+"ABC"[ti]+'</span><b>'+escapeHtml(fro)+'</b><i>'+(feito?'✓':'!')+'</i></div>';
+        }).join("")+'</div>';
+      });
+    });
+    g += '<span class="ind-th" style="align-self:center;">FEITO</span>'+porDia.map(function(x, di){
+      if(dias[di]>hoje || !x[0]) return '<div class="pc-wp"><b style="color:var(--text-muted);">—</b></div>';
+      var p = Math.round(x[1]/x[0]*100);
+      return '<div class="pc-wp '+(p>=IND_META?'bom':'baixo')+'"><b>'+p+'%</b><div class="ind-trk"><div class="ind-fill" style="width:'+p+'%"></div></div></div>';
+    }).join("")+'</div>';
+    var pior = Object.keys(falF).sort(function(a,b){ return falF[b]-falF[a]; })[0];
+    var ader = prog ? Math.round(ok/prog*100) : 0;
+    html += '<div class="pc-kpis">'+
+      pcKpi("PROGRAMADO NA SEMANA", prog, "até hoje, soma das frentes")+
+      pcKpi("COM OS", ok, prog ? 'aderência <b>'+ader+'%</b> · meta '+IND_META+'%' : '—', prog ? pcBar(ader) : '')+
+      pcKpi("FALTAS", prog-ok, "programadas sem OS no dia")+
+      pcKpi("PIOR FRENTE", pior ? "F"+escapeHtml(pior) : "—", pior ? falF[pior]+" falta"+(falF[pior]===1?"":"s")+" na semana" : "nenhuma falta na semana")+
+    '</div>';
+    html += frentes.length ? '<div class="card pc-wk">'+g+'</div>' : '<div class="card stack"><p class="muted">Nenhuma frota programada nessa semana'+(uni?' em '+escapeHtml(uni):'')+'.</p></div>';
+    html += '<div class="pc-leg"><span><i class="cr-ok"></i>com OS no dia</span><span><i class="cr-falta"></i>falta</span><span><i style="border:1px dashed #D3CDC2;"></i>dia que ainda não chegou</span><span>Cronograma de '+fmtDia(rg.inicio)+' a '+fmtDia(rg.fim)+'. Hoje conta até agora.</span></div>';
+    return html+'</div>';
+  }
+
   function render(){
     if(state.role === "lider" && !state.liderCad && state.route !== "gate" && state.route !== "lider-cadastro"){
       state.route = "lider-cadastro";
     }
-    var html = '<div class="app-shell">';
+    var pc = pcAtivo();
+    if(state.route==="painel" && !pc) state.route = "lider-home";
+    if(pc && !state.pcInicio){ state.pcInicio = true; if(state.route==="lider-home") state.route = "painel"; }
+    var pcWide = pc && (state.route==="painel"||state.route==="lider-home"||state.route==="consulta"||state.route==="cronograma");
+    var html = '<div class="app-shell'+(pc?' pc-on':'')+'">';
     html += renderSidenav();
     html += '<div class="content-col">';
     html += renderTopbar();
-    html += '<main><div class="shell'+((state.route==="indicadores"||state.route==="ind-dados"||state.route==="faltas")?' shell-wide':'')+'">';
+    html += '<main><div class="shell'+((pcWide||state.route==="indicadores"||state.route==="ind-dados"||state.route==="faltas")?' shell-wide':'')+'">';
     html += renderError();
     switch(state.route){
       case "gate": html += viewGate(); break;
@@ -2403,11 +2795,12 @@ function openMailto(url){
       case "mec-signature": html += viewMecSignature(); break;
       case "mec-apply": html += viewMecApply(); break;
       case "mec-submitted": html += viewMecSubmitted(); break;
-      case "lider-home": html += viewLiderHome(); break;
+      case "painel": html += viewPcPainel(); break;
+      case "lider-home": html += pc ? viewPcFila() : viewLiderHome(); break;
       case "lider-detail": html += viewLiderDetail(); break;
       case "lider-cadastro": html += viewLiderCadastro(); break;
-      case "consulta": html += viewConsulta(); break;
-      case "cronograma": html += viewCronograma(); break;
+      case "consulta": html += pc ? viewPcServicos() : viewConsulta(); break;
+      case "cronograma": html += pc ? viewPcCronograma() : viewCronograma(); break;
       case "consulta-detail": html += viewConsultaDetail(); break;
       case "indicadores": html += viewIndicadores(); break;
       case "ind-dados": html += viewAtualizarDados(); break;
@@ -3436,11 +3829,17 @@ function openMailto(url){
     }
 
     var q = document.getElementById("in-consultaQ");
-    if(q){ q.addEventListener("input", function(){ state.consultaFilters.q = q.value; renderConsultaListOnly(); }); }
+    if(q){ q.addEventListener("input", function(){ state.consultaFilters.q = q.value; state.consultaFilters.page = 0; state.pcSelOs = null; renderConsultaListOnly(); }); }
     var ct = document.getElementById("in-consultaTipo");
-    if(ct){ ct.addEventListener("change", function(){ state.consultaFilters.tipo = ct.value; render(); }); }
+    if(ct){ ct.addEventListener("change", function(){ state.consultaFilters.tipo = ct.value; state.consultaFilters.page = 0; state.pcSelOs = null; render(); }); }
     var cs = document.getElementById("in-consultaStatus");
-    if(cs){ cs.addEventListener("change", function(){ state.consultaFilters.status = cs.value; render(); }); }
+    if(cs){ cs.addEventListener("change", function(){ state.consultaFilters.status = cs.value; state.consultaFilters.page = 0; state.pcSelOs = null; render(); }); }
+    var pcU = document.getElementById("in-pcUni");
+    if(pcU){ pcU.addEventListener("change", function(){
+      if(state.role==="supervisor"){ state.supUnidade = pcU.value; lsSet("af_supUnidade", state.supUnidade); } else { state.verTodas = pcU.value==="todas"; }
+      state.consultaFilters.page = 0; state.pcSelOs = null; render(); }); }
+    var pcP = document.getElementById("in-pcPer");
+    if(pcP){ pcP.addEventListener("change", function(){ state.consultaFilters.per = pcP.value; state.consultaFilters.page = 0; state.pcSelOs = null; render(); }); }
 
     if(!app.dataset.clickBound){ app.addEventListener("click", onClick); app.dataset.clickBound = "1"; }
   }
@@ -3473,6 +3872,7 @@ function openMailto(url){
       state.role = t.getAttribute("data-role");
       lsSet("af_role", state.role);
       state.route = (state.role==="lider"||state.role==="supervisor") ? "lider-home" : "mec-home";
+      state.pcInicio = false;
       render(); return;
     }
     if(action==="switch-role"){ state.role = null; state.route = "gate"; lsSet("af_role", null); render(); return; }
@@ -3593,6 +3993,13 @@ function openMailto(url){
     }
     if(action==="ind-cancel"){ state.progDraft = null; render(); return; }
     if(action==="ind-modelo"){ baixarModelo(); return; }
+    if(action==="pc-sel-os"){ state.pcSelOs = t.getAttribute("data-id"); render(); return; }
+    if(action==="pc-pag"){ state.consultaFilters.page = Math.max(0,(state.consultaFilters.page||0)+Number(t.getAttribute("data-d"))); state.pcSelOs = null; render(); return; }
+    if(action==="pc-export"){ pcExportar(); return; }
+    if(action==="pc-historico"){ state.consultaFilters.status = "concluida"; state.consultaFilters.page = 0; state.pcSelOs = null; state.route = "consulta"; render(); return; }
+    if(action==="pc-faltas"){ if(state.role==="supervisor") state.falUni = state.supUnidade||""; state.route = "faltas"; render(); return; }
+    if(action==="pc-cron-modo"){ state.cronModo = t.getAttribute("data-val"); if(state.cronModo==="dia" && state.cronSemAtual) state.cronDia = state.cronSemAtual; render(); return; }
+    if(action==="pc-sem"){ var dd = t.getAttribute("data-d"); state.cronSemFim = dd==="hoje" ? "" : addDays(state.cronSemAtual || state.cronSemFim || todayStr(), Number(dd)); render(); return; }
     if(action==="open-consulta-os"){ state.consultaOsId = t.getAttribute("data-id"); state.route = "consulta-detail"; render(); return; }
     if(action==="delete-os"){
       var delId = t.getAttribute("data-id");
