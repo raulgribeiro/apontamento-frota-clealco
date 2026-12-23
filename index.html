@@ -780,6 +780,7 @@
 <div id="app"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
@@ -796,6 +797,7 @@ var POWER_AUTOMATE_URL = "https://default1bb4b50656164cf6aa3cea87163f01.69.envir
      Usado apenas quando o app roda fora do ambiente do Claude
      (ex.: hospedado no GitHub Pages). Dentro do Claude, continua
      usando o banco de dados do Artifact normalmente. */
+  var APPCHECK_SITE_KEY = "6LfbHU8uAAAAABtW-i0gUXZ3-_rZnJ_ADcy_SRBO"; /* chave publica do site (reCAPTCHA Enterprise) */
   var FIREBASE_CONFIG = {
     apiKey: "AIzaSyDgRTaMTutvFQrz2rBMQKBheB7wJtd0xcY",
     authDomain: "apontamento-frota-clealco.firebaseapp.com",
@@ -4132,6 +4134,12 @@ function openMailto(url){
   function bootFirebase(){
     try{
       firebase.initializeApp(FIREBASE_CONFIG);
+      /* App Check: so ativa quando a chave do reCAPTCHA Enterprise estiver preenchida */
+      try{
+        if(APPCHECK_SITE_KEY && firebase.appCheck){
+          firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider(APPCHECK_SITE_KEY), true);
+        }
+      }catch(e){ console.warn("App Check nao iniciou:", e); }
       var auth = firebase.auth();
       auth.onAuthStateChanged(function(user){
         if(user && !db){
